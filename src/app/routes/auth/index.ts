@@ -1,0 +1,10 @@
+import express from "express";
+import { createUserRoute } from "./create-user";
+import { validateZodSchema } from "../../utils";
+import { loginSchema, signupSchema } from "../../schemas/auth";
+import { loginUserRoute } from "./login-user";
+
+export const authRouter = express.Router();
+
+authRouter.use("/sign-up", validateZodSchema(signupSchema), createUserRoute);
+authRouter.use("/sign-in", validateZodSchema(loginSchema), loginUserRoute);
