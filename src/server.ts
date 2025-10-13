@@ -18,19 +18,30 @@ const main = async () => {
 
 main();
 
-process.on("unhandledRejection", (reason) => {
-  console.log(reason);
-  if (server) {
-    server.close(() => {
+// ✅ Better error handling for development
+process.on("unhandledRejection", (reason, promise) => {
+  console.error("❌ Unhandled Rejection at:", promise, "reason:", reason);
+
+  // Only exit in production
+  if (env.NODE_ENV === "production") {
+    if (server) {
+      server.close(() => {
+        process.exit(1);
+      });
+    } else {
       process.exit(1);
-    });
-  } else {
-    process.exit(1);
+    }
   }
+  // In development, just log the error and continue
 });
 
 process.on("uncaughtException", (err) => {
-  console.log(`Uncaught Exception Happened!!!`);
-  console.log(err);
-  process.exit(1);
+  console.error("❌ Uncaught Exception:", err);
+  console.error(err.stack);
+
+  // Only exit in production
+  if (env.NODE_ENV === "production") {
+    process.exit(1);
+  }
+  // In development, just log the error and continue
 });
