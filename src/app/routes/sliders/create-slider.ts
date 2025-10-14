@@ -1,5 +1,6 @@
+// src/app/routes/sliders/create-slider.ts
 import express from "express";
-import { catchAsync, validateZodSchema } from "../../utils";
+import { catchAsync, sendApiResponse, validateZodSchema } from "../../utils";
 import { auth } from "../../middlewares/auth";
 import { createHeroSliderSchema, createHeroSliderType } from "../../schemas";
 import { db } from "../../db";
@@ -12,7 +13,7 @@ const createSliderRoute = express.Router();
 
 createSliderRoute.post(
   "/",
-  // auth(["superadmin", "admin"]),
+  auth, // Require authentication
   validateZodSchema(createHeroSliderSchema),
   catchAsync(async (req, res) => {
     const {
@@ -25,28 +26,28 @@ createSliderRoute.post(
       isActive = true,
     } = req.body as createHeroSliderType;
 
-    // Get current user from auth middleware
-    const currentUserId = req.user?.id;
+    const currentUserId = req.user?.id || null;
 
-    // Start transaction for atomic operations
-    const result = await db.transaction(async (tx) => {
-      // Check if user exists (if userId provided)
-      if (currentUserId) {
-        const [user] = await tx
-          .select()
-          .from(usersTable)
-          .where(eq(usersTable.id, currentUserId))
-          .limit(1);
+    // 1. (Optional) Check if creating user exists
+    if (currentUserId) {
+      const [user] = await db
+        .select()
+        .from(usersTable)
+        .where(eq(usersTable.id, currentUserId))
+        .limit(1);
 
-        if (!user) {
-          throw new AppError(status.NOT_FOUND, "User not found");
-        }
+      if (!user) {
+        throw new AppError(status.NOT_FOUND, "User not found");
       }
+    }
 
-      // Get maximum order number if not provided
+    // 2. Handle slider creation with transaction
+    const result = await db.transaction(async (tx) => {
       let finalOrderNumber = orderNumber;
 
-      if (!finalOrderNumber) {
+      // Determine the order number
+      if (finalOrderNumber === undefined) {
+        // If no order is specified, place it at the end
         const [maxOrder] = await tx
           .select({
             max: sql<number>`COALESCE(MAX(${heroSlidersTable.orderNumber}), 0)`,
@@ -56,8 +57,7 @@ createSliderRoute.post(
 
         finalOrderNumber = (maxOrder?.max || 0) + 1;
       } else {
-        // Shift existing sliders if order number conflicts
-        // Lock rows for update to prevent race conditions
+        // If an order number is specified, shift existing sliders
         const existingSliders = await tx
           .select({
             id: heroSlidersTable.id,
@@ -69,11 +69,10 @@ createSliderRoute.post(
               gte(heroSlidersTable.orderNumber, finalOrderNumber),
               eq(heroSlidersTable.isActive, true)
             )
-          )
-          .for("update");
+          );
 
-        // Shift sliders in reverse order to avoid unique constraint violations
         if (existingSliders.length > 0) {
+          // Sort in reverse to avoid unique constraint conflicts
           const sortedSliders = existingSliders.sort(
             (a, b) => b.orderNumber - a.orderNumber
           );
@@ -84,13 +83,14 @@ createSliderRoute.post(
               .set({
                 orderNumber: slider.orderNumber + 1,
                 updatedAt: new Date(),
+                modifiedBy: currentUserId,
               })
               .where(eq(heroSlidersTable.id, slider.id));
           }
         }
       }
 
-      // Create new slider
+      // Create the new slider
       const [newSlider] = await tx
         .insert(heroSlidersTable)
         .values({
@@ -109,7 +109,8 @@ createSliderRoute.post(
       return newSlider;
     });
 
-    res.status(status.CREATED).json({
+    sendApiResponse(res, {
+      status: status.CREATED,
       success: true,
       message: "Slider created successfully",
       data: result,
