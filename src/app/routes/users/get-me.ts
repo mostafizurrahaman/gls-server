@@ -2,7 +2,6 @@ import express from "express";
 import httpStatus, { status } from "http-status";
 import { db } from "../../db";
 import { usersTable } from "../../db/schemas";
-
 import { catchAsync, sendApiResponse } from "../../utils";
 import { and, eq } from "drizzle-orm";
 import AppError from "../../classes/AppError";
