@@ -66,7 +66,5 @@ model HeroSlider {
   // Indexes
   @@index([orderNumber], map: "hero_sliders_order_number_idx")
   @@index([isActive], map: "hero_sliders_is_active_idx")
-  @@index([orderNumber, isActive], map: "hero_sliders_order_active_idx")
-  @@unique([orderNumber], map: "active_order_unique")
   @@map("hero_sliders")
 }
