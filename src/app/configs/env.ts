@@ -53,6 +53,13 @@ const envSchema = z.object({
     .string()
     .default("10")
     .transform((val) => parseInt(val, 10)),
+
+  // SUPER_ADMIN_PASSWORD
+  SUPER_ADMIN_PASSWORD: z
+    .string({
+      error: "Super admin password is required!",
+    })
+    .transform((val) => val?.trim()),
 });
 
 // 🧩 Parse and validate environment variables
@@ -87,6 +94,9 @@ const envVariables = {
 
   // PASSWORD HASH SALT ROUNDS :
   PASSWORD_SALT_ROUNDS: process.env.PASSWORD_SALT_ROUNDS,
+
+  // SUPER_ADMIN_PASSWORD:
+  SUPER_ADMIN_PASSWORD: process.env.SUPER_ADMIN_PASSWORD,
 };
 
 type TEnv = z.infer<typeof envSchema>;

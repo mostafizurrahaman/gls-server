@@ -7,7 +7,7 @@ import { ZodError } from "zod";
 import { env } from "../configs/env";
 import { IErrorSource } from "../types/error-response";
 import handleZodError from "../errors/handle-zod-error";
-import handleDrizzleError from "../errors/handle-drizzle-error";
+import handlePrismaError from "../errors/handle-prisma-error";
 import AppError from "../classes/AppError";
 
 const globalErrorHandler: ErrorRequestHandler = async (err, req, res, next) => {
@@ -28,9 +28,13 @@ const globalErrorHandler: ErrorRequestHandler = async (err, req, res, next) => {
     message = simplifiedError.message;
     errorSources = simplifiedError.errorSources;
   }
-  // Handle PostgreSQL/Drizzle errors
-  else if (err.code && typeof err.code === "string") {
-    const simplifiedError = handleDrizzleError(err);
+  // Handle Prisma errors
+  else if (
+    err.code &&
+    typeof err.code === "string" &&
+    err.code.startsWith("P")
+  ) {
+    const simplifiedError = handlePrismaError(err);
     statusCode = simplifiedError.statusCode;
     message = simplifiedError.message;
     errorSources = simplifiedError.errorSources;

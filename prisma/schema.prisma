@@ -1,0 +1,72 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Enums
+enum Role {
+  user
+  admin
+  superadmin
+}
+
+enum UserStatus {
+  active
+  blocked
+  pending
+}
+
+// User model
+model User {
+  id          String     @id @default(cuid())
+  name        String     @db.VarChar(255)
+  email       String     @unique @db.VarChar(255)
+  profileUrl  String?    @db.VarChar(255)
+  role        Role       @default(user)
+  userStatus  UserStatus @default(pending) @map("user_status")
+  password    String     @db.VarChar(255)
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  // Relations
+  createdSliders  HeroSlider[] @relation("CreatedBy")
+  modifiedSliders HeroSlider[] @relation("ModifiedBy")
+
+  @@map("users")
+}
+
+// Hero Slider model
+model HeroSlider {
+  id          Int      @id @default(autoincrement())
+  title       String   @db.VarChar(255)
+  subtitle    String?  @db.VarChar(255)
+  buttonText  String?  @db.VarChar(100) @map("button_text")
+  buttonUrl   String?  @db.VarChar(255) @map("button_url")
+  imageUrl    String   @db.Text @map("image_url")
+  isActive    Boolean  @default(true) @map("is_active")
+  orderNumber Int      @map("order_number")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Foreign keys
+  userId     String? @map("user_id")
+  modifiedBy String? @map("modified_by")
+
+  // Relations
+  createdByUser  User? @relation("CreatedBy", fields: [userId], references: [id], onDelete: SetNull)
+  modifiedByUser User? @relation("ModifiedBy", fields: [modifiedBy], references: [id], onDelete: SetNull)
+
+  // Indexes
+  @@index([orderNumber], map: "hero_sliders_order_number_idx")
+  @@index([isActive], map: "hero_sliders_is_active_idx")
+  @@index([orderNumber, isActive], map: "hero_sliders_order_active_idx")
+  @@unique([orderNumber], map: "active_order_unique")
+  @@map("hero_sliders")
+}
