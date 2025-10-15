@@ -14,3 +14,6 @@ export * from "./validate-schema";
 // jwt token
 export * from "./create-token";
 export * from "./verify-jwt-token";
+
+// seed superadmin :
+export * from "./seed-super-admin";

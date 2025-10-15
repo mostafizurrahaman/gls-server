@@ -2,8 +2,7 @@ import express from "express";
 import { catchAsync, hashPassword, sendApiResponse } from "../../utils";
 import httpStatus from "http-status";
 import { db } from "../../db";
-import { usersTable } from "../../db/schemas";
-import { eq } from "drizzle-orm";
+
 // define router
 export const createUserRoute = express.Router();
 
@@ -13,12 +12,11 @@ createUserRoute.post(
     const { name, email, password, profileUrl } = req.body;
 
     // check is user already exist with this email:
-    const isUserExists = await db
-      .select()
-      .from(usersTable)
-      .where(eq(usersTable.email, email));
+    const isUserExists = await db.user.findUnique({
+      where: { email },
+    });
 
-    if (isUserExists?.[0]) {
+    if (isUserExists) {
       return sendApiResponse(res, {
         status: httpStatus.NOT_FOUND,
         success: true,
@@ -30,30 +28,30 @@ createUserRoute.post(
     // convert password to hash :
     const hashedPassword = await hashPassword(password);
 
-    //  define user payload :
-    const userPayload = {
-      name,
-      email,
-      password: hashedPassword,
-      profileUrl,
-    };
-
     // create the user :
-    const user = await db.insert(usersTable).values(userPayload).returning({
-      id: usersTable.id,
-      name: usersTable.name,
-      email: usersTable.email,
-      profileUrl: usersTable.profileUrl,
-      role: usersTable.role,
-      createdAt: usersTable.createdAt,
-      updatedAt: usersTable.updatedAt,
+    const user = await db.user.create({
+      data: {
+        name,
+        email,
+        password: hashedPassword,
+        profileUrl,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        profileUrl: true,
+        role: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     });
 
     sendApiResponse(res, {
       status: httpStatus.CREATED,
       success: true,
       message: "User created successfully",
-      data: user?.[0] || null,
+      data: user,
     });
   })
 );

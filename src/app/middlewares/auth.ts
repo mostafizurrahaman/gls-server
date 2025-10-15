@@ -1,15 +1,13 @@
-import { NextFunction, Request, RequestHandler, Response } from "express";
-import { UserRole, usersTable } from "../db/schemas";
-
+import { NextFunction, Request, Response } from "express";
 import status from "http-status";
 import { verifyJwtToken } from "../utils";
 import { env } from "../configs/env";
 import AppError from "../classes/AppError";
 import { JwtPayload } from "jsonwebtoken";
 import { db } from "../db";
-import { and, eq } from "drizzle-orm";
+// roles are strings matching Prisma Role enum values (e.g. 'user', 'admin', 'superadmin')
 
-export const auth = (roles: UserRole[]) => {
+export const auth = (roles: string[] = []) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     // get authorization Token :
     const authorization = req?.headers?.authorization;
@@ -35,18 +33,14 @@ export const auth = (roles: UserRole[]) => {
     // destructure decoded data:
     const { email, role } = decoded as JwtPayload;
 
-    // check is User Exists with this email:
-    const [user] = await db
-      .select()
-      .from(usersTable)
-      .where(
-        and(
-          eq(usersTable.email, email),
-          eq(usersTable.role, role),
-          eq(usersTable.userStatus, "active")
-        )
-      )
-      .limit(1);
+    // check is User Exists with this email using Prisma client:
+    const user = await db.user.findFirst({
+      where: {
+        email: String(email),
+        role: String(role) as any,
+        userStatus: "active",
+      },
+    });
 
     // if user not exits :
     if (!user) {
@@ -62,8 +56,8 @@ export const auth = (roles: UserRole[]) => {
       throw new AppError(status.FORBIDDEN, "You are unauthroized!");
     }
 
-    // set user to request:
-    req.user = decoded;
+    // set user to request (typed as JwtPayload)
+    req.user = decoded as JwtPayload;
 
     next();
   };

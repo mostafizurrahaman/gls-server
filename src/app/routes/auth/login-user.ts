@@ -1,8 +1,6 @@
 import express from "express";
 import httpStatus from "http-status";
-import { eq } from "drizzle-orm";
 import { db } from "../../db";
-import { usersTable } from "../../db/schemas";
 import { env } from "../../configs/env";
 import {
   catchAsync,
@@ -24,10 +22,9 @@ loginUserRoute.post(
     // -------------------------------------------------------------------------
     // 1️⃣ Check if user exists
     // -------------------------------------------------------------------------
-    const [user] = await db
-      .select()
-      .from(usersTable)
-      .where(eq(usersTable.email, email));
+    const user = await db.user.findUnique({
+      where: { email },
+    });
 
     if (!user) {
       return sendApiResponse(res, {

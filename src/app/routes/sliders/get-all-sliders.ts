@@ -3,8 +3,6 @@ import express from "express";
 import { catchAsync, sendApiResponse } from "../../utils";
 import { auth } from "../../middlewares/auth";
 import { db } from "../../db";
-import { heroSlidersTable, usersTable } from "../../db/schemas";
-import { eq, asc, desc, and, sql } from "drizzle-orm";
 import status from "http-status";
 
 const getAllSlidersRoute = express.Router();
@@ -16,56 +14,41 @@ getAllSlidersRoute.get(
     const { active_only = "true", sort = "asc", limit, offset = 0 } = req.query;
 
     const isActiveOnly = active_only === "true";
-    const sortOrder = sort === "desc" ? desc : asc;
+    const sortOrder = sort === "desc" ? "desc" : "asc";
     const limitNum = limit ? parseInt(limit as string) : undefined;
+    const offsetNum = parseInt(offset as string);
 
     // Build query conditions
-    const conditions = isActiveOnly
-      ? [eq(heroSlidersTable.isActive, true)]
-      : [];
+    const whereCondition = isActiveOnly ? { isActive: true } : {};
 
     // Get sliders with user information
-    const baseQuery = db
-      .select({
-        id: heroSlidersTable.id,
-        title: heroSlidersTable.title,
-        subtitle: heroSlidersTable.subtitle,
-        imageUrl: heroSlidersTable.imageUrl,
-        buttonText: heroSlidersTable.buttonText,
-        buttonUrl: heroSlidersTable.buttonUrl,
-        isActive: heroSlidersTable.isActive,
-        orderNumber: heroSlidersTable.orderNumber,
-        createdAt: heroSlidersTable.createdAt,
-        updatedAt: heroSlidersTable.updatedAt,
-        // User information
-        createdBy: {
-          id: usersTable.id,
-          name: usersTable.name,
-          email: usersTable.email,
+    const sliders = await db.heroSlider.findMany({
+      where: whereCondition,
+      include: {
+        createdByUser: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
         },
-        modifiedBy: {
-          id: usersTable.id,
-          name: usersTable.name,
-          email: usersTable.email,
+        modifiedByUser: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
         },
-      })
-      .from(heroSlidersTable)
-      .leftJoin(usersTable, eq(heroSlidersTable.userId, usersTable.id))
-      .leftJoin(usersTable, eq(heroSlidersTable.modifiedBy, usersTable.id))
-      .where(conditions.length > 0 ? and(...conditions) : undefined)
-      .orderBy(sortOrder(heroSlidersTable.orderNumber))
-      .offset(parseInt(offset as string));
-
-    // Apply limit if specified
-    const sliders = limitNum
-      ? await baseQuery.limit(limitNum)
-      : await baseQuery;
+      },
+      orderBy: { orderNumber: sortOrder },
+      skip: offsetNum,
+      take: limitNum,
+    });
 
     // Get total count for pagination
-    const [totalCount] = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(heroSlidersTable)
-      .where(conditions.length > 0 ? and(...conditions) : undefined);
+    const totalCount = await db.heroSlider.count({
+      where: whereCondition,
+    });
 
     sendApiResponse(res, {
       status: status.OK,
@@ -74,9 +57,9 @@ getAllSlidersRoute.get(
       data: {
         sliders,
         pagination: {
-          total: totalCount?.count || 0,
+          total: totalCount,
           limit: limitNum,
-          offset: parseInt(offset as string),
+          offset: offsetNum,
           hasMore: limitNum ? sliders.length === limitNum : false,
         },
       },

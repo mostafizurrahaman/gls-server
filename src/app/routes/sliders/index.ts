@@ -9,7 +9,7 @@ import reorderSlidersRoute from "./reorder-sliders";
 export const heroSliderRoutes = express.Router();
 
 // Hero slider routes:
-heroSliderRoutes.use("/", createSliderRoute); // POST /
+heroSliderRoutes.use("/create", createSliderRoute); // POST /
 heroSliderRoutes.use("/", getAllSlidersRoute); // GET /
 heroSliderRoutes.use("/", getSliderRoute); // GET /:id
 heroSliderRoutes.use("/", updateSliderRoute); // PUT /:id

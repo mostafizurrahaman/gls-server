@@ -3,8 +3,6 @@ import express from "express";
 import { catchAsync, sendApiResponse } from "../../utils";
 import { auth } from "../../middlewares/auth";
 import { db } from "../../db";
-import { heroSlidersTable } from "../../db/schemas";
-import { eq, and, inArray } from "drizzle-orm";
 import status from "http-status";
 import AppError from "../../classes/AppError";
 
@@ -57,14 +55,16 @@ reorderSlidersRoute.put(
     }
 
     // Validate all sliders exist and are active
-    const existingSliders = await db
-      .select({
-        id: heroSlidersTable.id,
-        orderNumber: heroSlidersTable.orderNumber,
-        isActive: heroSlidersTable.isActive,
-      })
-      .from(heroSlidersTable)
-      .where(inArray(heroSlidersTable.id, sliderIds));
+    const existingSliders = await db.heroSlider.findMany({
+      where: {
+        id: { in: sliderIds },
+      },
+      select: {
+        id: true,
+        orderNumber: true,
+        isActive: true,
+      },
+    });
 
     if (existingSliders.length !== sliderIds.length) {
       throw new AppError(status.BAD_REQUEST, "One or more sliders not found");
@@ -79,31 +79,32 @@ reorderSlidersRoute.put(
     }
 
     // Perform bulk reorder with transaction
-    const result = await db.transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       const updatePromises = sliderOrders.map(({ id, orderNumber }) =>
-        tx
-          .update(heroSlidersTable)
-          .set({
+        tx.heroSlider.update({
+          where: { id },
+          data: {
             orderNumber,
-            updatedAt: new Date(),
             modifiedBy: currentUserId,
-          })
-          .where(eq(heroSlidersTable.id, id))
+          },
+        })
       );
 
       await Promise.all(updatePromises);
 
       // Return updated sliders
-      const updatedSliders = await tx
-        .select({
-          id: heroSlidersTable.id,
-          title: heroSlidersTable.title,
-          orderNumber: heroSlidersTable.orderNumber,
-          isActive: heroSlidersTable.isActive,
-        })
-        .from(heroSlidersTable)
-        .where(inArray(heroSlidersTable.id, sliderIds))
-        .orderBy(heroSlidersTable.orderNumber);
+      const updatedSliders = await tx.heroSlider.findMany({
+        where: {
+          id: { in: sliderIds },
+        },
+        select: {
+          id: true,
+          title: true,
+          orderNumber: true,
+          isActive: true,
+        },
+        orderBy: { orderNumber: "asc" },
+      });
 
       return updatedSliders;
     });

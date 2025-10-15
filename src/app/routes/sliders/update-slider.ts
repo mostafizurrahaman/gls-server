@@ -4,8 +4,6 @@ import { catchAsync, sendApiResponse, validateZodSchema } from "../../utils";
 import { auth } from "../../middlewares/auth";
 import { updateHeroSliderSchema, updateHeroSliderType } from "../../schemas";
 import { db } from "../../db";
-import { heroSlidersTable } from "../../db/schemas";
-import { eq, and, gte, sql } from "drizzle-orm";
 import status from "http-status";
 import AppError from "../../classes/AppError";
 
@@ -30,20 +28,17 @@ updateSliderRoute.put(
     }
 
     // Check if slider exists
-    const [existingSlider] = await db
-      .select()
-      .from(heroSlidersTable)
-      .where(eq(heroSlidersTable.id, sliderId))
-      .limit(1);
+    const existingSlider = await db.heroSlider.findUnique({
+      where: { id: sliderId },
+    });
 
     if (!existingSlider) {
       throw new AppError(status.NOT_FOUND, "Slider not found");
     }
 
     // Handle order number changes with transaction
-    const result = await db.transaction(async (tx) => {
+    const result = await db.$transaction(async (tx) => {
       let finalOrderNumber = existingSlider.orderNumber;
-      let needsShifting = false;
 
       // If order number is being changed
       if (
@@ -51,22 +46,19 @@ updateSliderRoute.put(
         updateData.orderNumber !== existingSlider.orderNumber
       ) {
         finalOrderNumber = updateData.orderNumber;
-        needsShifting = true;
 
         // Check for conflicts with other active sliders
-        const conflictingSliders = await tx
-          .select({
-            id: heroSlidersTable.id,
-            orderNumber: heroSlidersTable.orderNumber,
-          })
-          .from(heroSlidersTable)
-          .where(
-            and(
-              eq(heroSlidersTable.orderNumber, finalOrderNumber),
-              eq(heroSlidersTable.isActive, true),
-              sql`${heroSlidersTable.id} != ${sliderId}` // Exclude current slider
-            )
-          );
+        const conflictingSliders = await tx.heroSlider.findMany({
+          where: {
+            orderNumber: finalOrderNumber,
+            isActive: true,
+            id: { not: sliderId },
+          },
+          select: {
+            id: true,
+            orderNumber: true,
+          },
+        });
 
         if (conflictingSliders.length > 0) {
           // Determine shift direction based on current vs new position
@@ -74,77 +66,73 @@ updateSliderRoute.put(
 
           if (isMovingUp) {
             // Moving up: shift sliders in the range [newPosition, oldPosition-1] down
-            const slidersToShift = await tx
-              .select({
-                id: heroSlidersTable.id,
-                orderNumber: heroSlidersTable.orderNumber,
-              })
-              .from(heroSlidersTable)
-              .where(
-                and(
-                  gte(heroSlidersTable.orderNumber, finalOrderNumber),
-                  sql`${heroSlidersTable.orderNumber} < ${existingSlider.orderNumber}`,
-                  eq(heroSlidersTable.isActive, true),
-                  sql`${heroSlidersTable.id} != ${sliderId}`
-                )
-              )
-              .orderBy(sql`${heroSlidersTable.orderNumber} DESC`); // Process in reverse order
+            const slidersToShift = await tx.heroSlider.findMany({
+              where: {
+                orderNumber: {
+                  gte: finalOrderNumber,
+                  lt: existingSlider.orderNumber,
+                },
+                isActive: true,
+                id: { not: sliderId },
+              },
+              select: {
+                id: true,
+                orderNumber: true,
+              },
+              orderBy: { orderNumber: "desc" },
+            });
 
             // Shift sliders down
             for (const slider of slidersToShift) {
-              await tx
-                .update(heroSlidersTable)
-                .set({
+              await tx.heroSlider.update({
+                where: { id: slider.id },
+                data: {
                   orderNumber: slider.orderNumber + 1,
-                  updatedAt: new Date(),
                   modifiedBy: currentUserId,
-                })
-                .where(eq(heroSlidersTable.id, slider.id));
+                },
+              });
             }
           } else {
             // Moving down: shift sliders in the range [oldPosition+1, newPosition] up
-            const slidersToShift = await tx
-              .select({
-                id: heroSlidersTable.id,
-                orderNumber: heroSlidersTable.orderNumber,
-              })
-              .from(heroSlidersTable)
-              .where(
-                and(
-                  sql`${heroSlidersTable.orderNumber} > ${existingSlider.orderNumber}`,
-                  sql`${finalOrderNumber} >= ${heroSlidersTable.orderNumber}`,
-                  eq(heroSlidersTable.isActive, true),
-                  sql`${heroSlidersTable.id} != ${sliderId}`
-                )
-              )
-              .orderBy(sql`${heroSlidersTable.orderNumber} ASC`); // Process in forward order
+            const slidersToShift = await tx.heroSlider.findMany({
+              where: {
+                orderNumber: {
+                  gt: existingSlider.orderNumber,
+                  lte: finalOrderNumber,
+                },
+                isActive: true,
+                id: { not: sliderId },
+              },
+              select: {
+                id: true,
+                orderNumber: true,
+              },
+              orderBy: { orderNumber: "asc" },
+            });
 
             // Shift sliders up
             for (const slider of slidersToShift) {
-              await tx
-                .update(heroSlidersTable)
-                .set({
+              await tx.heroSlider.update({
+                where: { id: slider.id },
+                data: {
                   orderNumber: slider.orderNumber - 1,
-                  updatedAt: new Date(),
                   modifiedBy: currentUserId,
-                })
-                .where(eq(heroSlidersTable.id, slider.id));
+                },
+              });
             }
           }
         }
       }
 
       // Update the slider
-      const [updatedSlider] = await tx
-        .update(heroSlidersTable)
-        .set({
+      const updatedSlider = await tx.heroSlider.update({
+        where: { id: sliderId },
+        data: {
           ...updateData,
           orderNumber: finalOrderNumber,
-          updatedAt: new Date(),
           modifiedBy: currentUserId,
-        })
-        .where(eq(heroSlidersTable.id, sliderId))
-        .returning();
+        },
+      });
 
       return updatedSlider;
     });

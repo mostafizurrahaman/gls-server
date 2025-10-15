@@ -1,10 +1,9 @@
 import jwt from "jsonwebtoken";
 import type { SignOptions, Secret } from "jsonwebtoken";
-import { UserRole } from "../db/schemas";
-
+// role matches Prisma Role enum values: 'user' | 'admin' | 'superadmin'
 interface IUser {
   email: string;
-  role: UserRole;
+  role: string;
 }
 
 export const CreateToken = (

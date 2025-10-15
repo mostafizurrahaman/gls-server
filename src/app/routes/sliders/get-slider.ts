@@ -3,8 +3,6 @@ import express from "express";
 import { catchAsync, sendApiResponse } from "../../utils";
 import { auth } from "../../middlewares/auth";
 import { db } from "../../db";
-import { heroSlidersTable, usersTable } from "../../db/schemas";
-import { eq } from "drizzle-orm";
 import status from "http-status";
 import AppError from "../../classes/AppError";
 
@@ -26,35 +24,25 @@ getSliderRoute.get(
     }
 
     // Get slider with user information
-    const [slider] = await db
-      .select({
-        id: heroSlidersTable.id,
-        title: heroSlidersTable.title,
-        subtitle: heroSlidersTable.subtitle,
-        imageUrl: heroSlidersTable.imageUrl,
-        buttonText: heroSlidersTable.buttonText,
-        buttonUrl: heroSlidersTable.buttonUrl,
-        isActive: heroSlidersTable.isActive,
-        orderNumber: heroSlidersTable.orderNumber,
-        createdAt: heroSlidersTable.createdAt,
-        updatedAt: heroSlidersTable.updatedAt,
-        // User information
-        createdBy: {
-          id: usersTable.id,
-          name: usersTable.name,
-          email: usersTable.email,
+    const slider = await db.heroSlider.findUnique({
+      where: { id: sliderId },
+      include: {
+        createdByUser: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
         },
-        modifiedBy: {
-          id: usersTable.id,
-          name: usersTable.name,
-          email: usersTable.email,
+        modifiedByUser: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
         },
-      })
-      .from(heroSlidersTable)
-      .leftJoin(usersTable, eq(heroSlidersTable.userId, usersTable.id))
-      .leftJoin(usersTable, eq(heroSlidersTable.modifiedBy, usersTable.id))
-      .where(eq(heroSlidersTable.id, sliderId))
-      .limit(1);
+      },
+    });
 
     if (!slider) {
       throw new AppError(status.NOT_FOUND, "Slider not found");
