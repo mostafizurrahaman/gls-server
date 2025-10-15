@@ -9,9 +9,11 @@ import AppError from "../../classes/AppError";
 
 const createSliderRoute = express.Router();
 
+const MAX_SLIDERS = 15; // Maximum allowed sliders
+
 createSliderRoute.post(
   "/",
-  // auth(["admin", "superadmin"]), // Require authentication
+  auth(["admin", "superadmin"]),
   validateZodSchema(createHeroSliderSchema),
   catchAsync(async (req, res) => {
     const {
@@ -26,18 +28,17 @@ createSliderRoute.post(
 
     const currentUserId = req.user?.id || null;
 
-    // 1. (Optional) Check if creating user exists
-    if (currentUserId) {
-      const user = await db.user.findUnique({
-        where: { id: currentUserId },
-      });
+    // Check slider count limit
+    const sliderCount = await db.heroSlider.count();
 
-      if (!user) {
-        throw new AppError(status.NOT_FOUND, "User not found");
-      }
+    if (sliderCount >= MAX_SLIDERS) {
+      throw new AppError(
+        status.BAD_REQUEST,
+        `Maximum of ${MAX_SLIDERS} sliders allowed. Please delete some existing sliders before adding new ones.`
+      );
     }
 
-    // 2. Handle slider creation with transaction
+    // Handle slider creation with transaction
     const result = await db.$transaction(async (tx) => {
       let finalOrderNumber = orderNumber;
 
@@ -45,17 +46,23 @@ createSliderRoute.post(
       if (finalOrderNumber === undefined) {
         // If no order is specified, place it at the end
         const maxOrderResult = await tx.heroSlider.aggregate({
-          where: { isActive: true },
           _max: { orderNumber: true },
         });
 
         finalOrderNumber = (maxOrderResult._max.orderNumber || 0) + 1;
       } else {
+        // Validate order number is positive
+        if (finalOrderNumber < 1) {
+          throw new AppError(
+            status.BAD_REQUEST,
+            "Order number must be greater than 0"
+          );
+        }
+
         // If an order number is specified, shift existing sliders
         const existingSliders = await tx.heroSlider.findMany({
           where: {
             orderNumber: { gte: finalOrderNumber },
-            isActive: true,
           },
           select: {
             id: true,
@@ -77,9 +84,6 @@ createSliderRoute.post(
           }
         }
       }
-      console.log({
-        finalOrderNumber,
-      });
 
       // Create the new slider
       const newSlider = await tx.heroSlider.create({
@@ -95,7 +99,6 @@ createSliderRoute.post(
           modifiedBy: currentUserId,
         },
       });
-      console.log(newSlider);
 
       return newSlider;
     });

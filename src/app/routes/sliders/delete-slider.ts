@@ -9,11 +9,10 @@ import AppError from "../../classes/AppError";
 const deleteSliderRoute = express.Router();
 
 deleteSliderRoute.delete(
-  "/:id",
-  auth, // Require authentication
+  "/delete/:id",
+  auth(["admin", "superadmin"]), // Require authentication with roles
   catchAsync(async (req, res) => {
     const { id } = req.params;
-    const { normalize_order = "true" } = req.query;
     const currentUserId = req.user?.id || null;
 
     // Validate ID is a number
@@ -34,68 +33,53 @@ deleteSliderRoute.delete(
       throw new AppError(status.NOT_FOUND, "Slider not found");
     }
 
-    const shouldNormalize = normalize_order === "true";
-
-    // Handle deletion with optional order normalization
+    // Handle deletion with order normalization
     const result = await db.$transaction(async (tx) => {
-      if (shouldNormalize) {
-        // Get all active sliders ordered by current order number
-        const allActiveSliders = await tx.heroSlider.findMany({
-          where: { isActive: true },
-          select: {
-            id: true,
-            orderNumber: true,
-          },
-          orderBy: { orderNumber: "asc" },
-        });
+      // Get all sliders (both active and inactive) ordered by current order number
+      const allSliders = await tx.heroSlider.findMany({
+        select: {
+          id: true,
+          orderNumber: true,
+          isActive: true,
+        },
+        orderBy: { orderNumber: "asc" },
+      });
 
-        // Delete the slider first
-        await tx.heroSlider.delete({
-          where: { id: sliderId },
-        });
+      // Delete the slider
+      await tx.heroSlider.delete({
+        where: { id: sliderId },
+      });
 
-        // Renumber remaining sliders sequentially
-        const remainingSliders = allActiveSliders.filter(
-          (s) => s.id !== sliderId
-        );
+      // Filter out the deleted slider
+      const remainingSliders = allSliders.filter((s) => s.id !== sliderId);
 
-        for (let i = 0; i < remainingSliders.length; i++) {
-          const newOrderNumber = i + 1;
-          const slider = remainingSliders[i];
-          if (slider && slider.orderNumber !== newOrderNumber) {
-            await tx.heroSlider.update({
-              where: { id: slider.id },
-              data: {
-                orderNumber: newOrderNumber,
-                modifiedBy: currentUserId,
-              },
-            });
-          }
+      // Renumber all remaining sliders sequentially starting from 1
+      for (let i = 0; i < remainingSliders.length; i++) {
+        const newOrderNumber = i + 1;
+        const slider = remainingSliders[i];
+
+        if (slider && slider.orderNumber !== newOrderNumber) {
+          await tx.heroSlider.update({
+            where: { id: slider.id },
+            data: {
+              orderNumber: newOrderNumber,
+              modifiedBy: currentUserId,
+            },
+          });
         }
-
-        return {
-          deleted: true,
-          normalized: true,
-          message: "Slider deleted and order normalized",
-        };
-      } else {
-        // Simple deletion without normalization
-        await tx.heroSlider.delete({
-          where: { id: sliderId },
-        });
-
-        return {
-          deleted: true,
-          normalized: false,
-          message: "Slider deleted (order not normalized)",
-        };
       }
+
+      return {
+        deletedSliderId: sliderId,
+        totalRemaining: remainingSliders.length,
+        normalized: true,
+      };
     });
 
     sendApiResponse(res, {
       status: status.OK,
       success: true,
-      message: result.message,
+      message: "Slider deleted and order normalized successfully",
       data: result,
     });
   })

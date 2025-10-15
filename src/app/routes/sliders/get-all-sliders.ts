@@ -9,7 +9,6 @@ const getAllSlidersRoute = express.Router();
 
 getAllSlidersRoute.get(
   "/",
-  auth, // Require authentication
   catchAsync(async (req, res) => {
     const { active_only = "true", sort = "asc", limit, offset = 0 } = req.query;
 

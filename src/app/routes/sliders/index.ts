@@ -10,7 +10,7 @@ export const heroSliderRoutes = express.Router();
 
 // Hero slider routes:
 heroSliderRoutes.use("/create", createSliderRoute); // POST /
-heroSliderRoutes.use("/", getAllSlidersRoute); // GET /
+heroSliderRoutes.use("/get-all", getAllSlidersRoute); // GET /
 heroSliderRoutes.use("/", getSliderRoute); // GET /:id
 heroSliderRoutes.use("/", updateSliderRoute); // PUT /:id
 heroSliderRoutes.use("/", deleteSliderRoute); // DELETE /:id

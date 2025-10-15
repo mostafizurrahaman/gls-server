@@ -9,8 +9,8 @@ import AppError from "../../classes/AppError";
 const getSliderRoute = express.Router();
 
 getSliderRoute.get(
-  "/:id",
-  auth, // Require authentication
+  "/get-by-id/:id",
+  auth(["admin", "superadmin"]), // Require authentication
   catchAsync(async (req, res) => {
     const { id } = req.params;
 
