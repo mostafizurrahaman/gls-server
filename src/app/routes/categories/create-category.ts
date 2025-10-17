@@ -1,16 +1,20 @@
 import express from "express";
-import { catchAsync, sendApiResponse, validateZodSchema } from "../../utils";
 import httpStatus from "http-status";
 import { db } from "../../db";
 import { auth } from "../../middlewares/auth";
-import { createCategorySchema } from "../../schemas/categories";
+import { catchAsync, sendApiResponse } from "../../utils";
+import { validateZodSchema } from "../../middlewares";
+import {
+  createCategorySchema,
+  type CreateCategoryType,
+} from "../../schemas/categories";
 
 export const createCategoryRoute = express.Router();
 
 createCategoryRoute.post(
   "/",
   auth(["admin", "superadmin"]),
-  validateZodSchema(createCategorySchema),
+  validateZodSchema({ body: createCategorySchema }),
   catchAsync(async (req, res) => {
     const {
       name,
@@ -23,20 +27,9 @@ createCategoryRoute.post(
       isShowHome,
       sortOrder,
       userId,
-      addons, // Array of addon texts: string[]
-    } = req.body;
+      addons,
+    } = req.body as CreateCategoryType;
 
-    // Validate required fields
-    if (!name || !cardBannerUrl || !detailsBannerUrl) {
-      return sendApiResponse(res, {
-        status: httpStatus.BAD_REQUEST,
-        success: false,
-        message: "Name, card banner URL, and details banner URL are required",
-        data: null,
-      });
-    }
-
-    // Check if category already exists with same name
     const existingCategory = await db.category.findUnique({
       where: { name },
     });
@@ -50,7 +43,6 @@ createCategoryRoute.post(
       });
     }
 
-    // Validate userId if provided
     if (userId) {
       const userExists = await db.user.findUnique({
         where: { id: userId },
@@ -81,7 +73,7 @@ createCategoryRoute.post(
         userId,
         categoryAddons: addons?.length
           ? {
-              create: addons.map((addonText: string, index: number) => ({
+              create: addons.map((addonText, index) => ({
                 addonText,
                 sortOrder: index + 1,
               })),

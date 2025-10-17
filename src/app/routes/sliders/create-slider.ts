@@ -1,6 +1,7 @@
 // src/app/routes/sliders/create-slider.ts
 import express from "express";
-import { catchAsync, sendApiResponse, validateZodSchema } from "../../utils";
+import { catchAsync, sendApiResponse } from "../../utils";
+import { validateZodSchema } from "../../middlewares";
 import { auth } from "../../middlewares/auth";
 import { createHeroSliderSchema, createHeroSliderType } from "../../schemas";
 import { db } from "../../db";
@@ -14,7 +15,7 @@ const MAX_SLIDERS = 15; // Maximum allowed sliders
 createSliderRoute.post(
   "/",
   auth(["admin", "superadmin"]),
-  validateZodSchema(createHeroSliderSchema),
+  validateZodSchema({ body: createHeroSliderSchema }),
   catchAsync(async (req, res) => {
     const {
       title,

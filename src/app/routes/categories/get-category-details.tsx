@@ -1,32 +1,45 @@
 // controllers/categories/get-single-category.controller.ts
 import express from "express";
-import { catchAsync, sendApiResponse } from "../../utils";
 import httpStatus from "http-status";
 import { db } from "../../db";
 import { auth } from "../../middlewares/auth";
+import { catchAsync, sendApiResponse } from "../../utils";
+import { validateZodSchema } from "../../middlewares";
+import {
+  getCategoryDetailsParamsSchema,
+  getCategoryDetailsQuerySchema,
+  type GetCategoryDetailsParamsType,
+  type GetCategoryDetailsQueryType,
+} from "../../schemas/categories";
 
 export const getSingleCategoryRoute = express.Router();
 
 getSingleCategoryRoute.get(
   "/:id",
   auth(["admin", "superadmin"]),
+  validateZodSchema({
+    params: getCategoryDetailsParamsSchema,
+    query: getCategoryDetailsQuerySchema,
+  }),
   catchAsync(async (req, res) => {
-    const { id } = req.params;
-    const { includeInactive } = req.query; // ?includeInactive=true to include inactive items
+    const { id } = req.params as GetCategoryDetailsParamsType;
+    const { includeInactive = false } =
+      req.query as GetCategoryDetailsQueryType;
+    const includeInactiveItems = includeInactive;
 
     const category = await db.category.findFirst({
-      where: isUUID ? { id } : { name: id },
+      where: { id },
       include: {
         categoryAddons: {
-          where: includeInactive === "true" ? {} : { isActive: true },
+          where: includeInactiveItems ? {} : { isActive: true },
           orderBy: { sortOrder: "asc" },
         },
         services: {
-          where: includeInactive === "true" ? {} : { isActive: true },
+          where: includeInactiveItems ? {} : { isActive: true },
           orderBy: { sortOrder: "asc" },
           include: {
             serviceAddons: {
-              where: includeInactive === "true" ? {} : { isActive: true },
+              where: includeInactiveItems ? {} : { isActive: true },
               orderBy: { sortOrder: "asc" },
             },
           },
@@ -42,10 +55,12 @@ getSingleCategoryRoute.get(
         },
         _count: {
           select: {
-            services:
-              includeInactive === "true" ? true : { where: { isActive: true } },
-            categoryAddons:
-              includeInactive === "true" ? true : { where: { isActive: true } },
+            services: includeInactiveItems
+              ? true
+              : { where: { isActive: true } },
+            categoryAddons: includeInactiveItems
+              ? true
+              : { where: { isActive: true } },
           },
         },
       },

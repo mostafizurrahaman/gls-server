@@ -1,32 +1,30 @@
 // controllers/categories/add-category-addons.controller.ts
 import express from "express";
-import { catchAsync, sendApiResponse, validateZodSchema } from "../../utils";
 import httpStatus from "http-status";
 import { db } from "../../db";
 import { auth } from "../../middlewares/auth";
-import { createCategoryAddOnBodySchema } from "../../schemas/category-add-ons";
+import { catchAsync, sendApiResponse } from "../../utils";
+import { validateZodSchema } from "../../middlewares";
+import {
+  createCategoryAddOnBodySchema,
+  createCategoryAddOnParamsSchema,
+  type CreateCategoryAddOnBodyType,
+  type CreateCategoryAddOnParamsType,
+} from "../../schemas/category-add-ons";
 
 export const addCategoryAddonsRoute = express.Router();
 
 addCategoryAddonsRoute.post(
   "/:id/addons",
   auth(["admin", "superadmin"]),
-  validateZodSchema(createCategoryAddOnBodySchema),
+  validateZodSchema({
+    params: createCategoryAddOnParamsSchema,
+    body: createCategoryAddOnBodySchema,
+  }),
   catchAsync(async (req, res) => {
-    const { id } = req.params;
-    const { addons } = req.body; // Array of addon texts: string[]
+    const { id } = req.params as CreateCategoryAddOnParamsType;
+    const { addons } = req.body as CreateCategoryAddOnBodyType;
 
-    // Validate request body
-    if (!addons || !Array.isArray(addons) || addons.length === 0) {
-      return sendApiResponse(res, {
-        status: httpStatus.BAD_REQUEST,
-        success: false,
-        message: "Addons array is required and must not be empty",
-        data: null,
-      });
-    }
-
-    // Check if category exists
     const category = await db.category.findUnique({
       where: { id },
       include: {
@@ -43,7 +41,6 @@ addCategoryAddonsRoute.post(
       });
     }
 
-    // Check for duplicate add-ons
     const existingAddonTexts = category.categoryAddons.map((a) => a.addonText);
     const duplicates = addons.filter((addon) =>
       existingAddonTexts.includes(addon)
@@ -60,13 +57,11 @@ addCategoryAddonsRoute.post(
       });
     }
 
-    // Get the highest sort order
     const maxSortOrder =
       category.categoryAddons.length > 0
         ? Math.max(...category.categoryAddons.map((a) => a.sortOrder))
         : 0;
 
-    // Create new add-ons
     const createdAddons = await db.categoryAddon.createMany({
       data: addons.map((addonText: string, index: number) => ({
         parentCategoryId: id,
@@ -75,7 +70,6 @@ addCategoryAddonsRoute.post(
       })),
     });
 
-    // Fetch updated category with all add-ons
     const updatedCategory = await db.category.findUnique({
       where: { id },
       include: {

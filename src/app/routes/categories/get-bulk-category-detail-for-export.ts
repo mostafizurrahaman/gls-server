@@ -1,49 +1,52 @@
 // controllers/categories/get-bulk-categories.controller.ts
 import express from "express";
-import { catchAsync, sendApiResponse } from "../../utils";
 import httpStatus from "http-status";
 import { db } from "../../db";
 import { auth } from "../../middlewares/auth";
+import { catchAsync, sendApiResponse } from "../../utils";
+import { validateZodSchema } from "../../middlewares";
+import {
+  getBulkCategoriesQuerySchema,
+  type GetBulkCategoriesQueryType,
+} from "../../schemas/categories";
 
 export const getBulkCategoriesRoute = express.Router();
 
 getBulkCategoriesRoute.get(
   "/",
-  auth(['admin', 'superadmin'])
+  auth(["admin", "superadmin"]),
+  validateZodSchema({ query: getBulkCategoriesQuerySchema }),
   catchAsync(async (req, res) => {
+    const where: Record<string, unknown> = {};
+
     const {
-      ids, // Comma-separated category IDs
+      ids,
       isActive,
       isPremium,
       isRepairingService,
       isShowHome,
-    } = req.query;
+    } = req.query as GetBulkCategoriesQueryType;
 
-    // Build where clause
-    const where: any = {};
-
-    if (ids) {
-      const idArray = (ids as string).split(",").map((id) => id.trim());
-      where.id = { in: idArray };
+    if (ids && ids.length > 0) {
+      where.id = { in: ids };
     }
 
-    if (isActive !== undefined) {
-      where.isActive = isActive === "true";
+    if (typeof isActive === "boolean") {
+      where.isActive = isActive;
     }
 
-    if (isPremium !== undefined) {
-      where.isPremium = isPremium === "true";
+    if (typeof isPremium === "boolean") {
+      where.isPremium = isPremium;
     }
 
-    if (isRepairingService !== undefined) {
-      where.isRepairingService = isRepairingService === "true";
+    if (typeof isRepairingService === "boolean") {
+      where.isRepairingService = isRepairingService;
     }
 
-    if (isShowHome !== undefined) {
-      where.isShowHome = isShowHome === "true";
+    if (typeof isShowHome === "boolean") {
+      where.isShowHome = isShowHome;
     }
 
-    // Get all categories without pagination (for export)
     const categories = await db.category.findMany({
       where,
       orderBy: { sortOrder: "asc" },
@@ -79,21 +82,12 @@ getBulkCategoriesRoute.get(
       },
     });
 
-    if (categories.length === 0) {
-      return sendApiResponse(res, {
-        status: httpStatus.NOT_FOUND,
-        success: false,
-        message: "No categories found",
-        data: [],
-      });
-    }
-
     sendApiResponse(res, {
       status: httpStatus.OK,
       success: true,
-      message: `${categories.length} categories retrieved for export`,
+      message: "Categories retrieved for export",
       data: categories,
-      meta: {
+      summary: {
         total: categories.length,
         exportedAt: new Date().toISOString(),
       },

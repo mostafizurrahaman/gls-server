@@ -1,20 +1,28 @@
 // controllers/categories/delete-category.controller.ts
 import express from "express";
-import { catchAsync, sendApiResponse } from "../../utils";
 import httpStatus from "http-status";
 import { db } from "../../db";
 import { auth } from "../../middlewares/auth";
+import { catchAsync, sendApiResponse } from "../../utils";
+import { validateZodSchema } from "../../middlewares";
+import {
+  deleteCategoryParamsSchema,
+  deleteCategoryQuerySchema,
+} from "../../schemas/categories";
 
 export const deleteCategoryRoute = express.Router();
 
 deleteCategoryRoute.delete(
   "/:id",
   auth(["admin", "superadmin"]),
+  validateZodSchema({
+    params: deleteCategoryParamsSchema,
+    query: deleteCategoryQuerySchema,
+  }),
   catchAsync(async (req, res) => {
     const { id } = req.params;
-    const { softDelete } = req.query; // ?softDelete=true for soft delete
+    const { softDelete } = req.query;
 
-    // Check if category exists
     const existingCategory = await db.category.findUnique({
       where: { id },
       include: {
@@ -32,8 +40,7 @@ deleteCategoryRoute.delete(
       });
     }
 
-    // Check if category has services
-    if (existingCategory.services.length > 0 && softDelete !== "true") {
+    if (existingCategory.services.length > 0 && !softDelete) {
       return sendApiResponse(res, {
         status: httpStatus.BAD_REQUEST,
         success: false,
@@ -44,8 +51,7 @@ deleteCategoryRoute.delete(
       });
     }
 
-    if (softDelete === "true") {
-      // Soft delete - just mark as inactive
+    if (softDelete) {
       const updatedCategory = await db.category.update({
         where: { id },
         data: { isActive: false },
@@ -69,7 +75,6 @@ deleteCategoryRoute.delete(
       });
     }
 
-    // Hard delete - will cascade delete add-ons and services
     await db.category.delete({
       where: { id },
     });

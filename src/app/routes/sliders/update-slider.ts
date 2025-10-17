@@ -1,6 +1,8 @@
 // src/app/routes/sliders/update-slider.ts
 import express from "express";
-import { catchAsync, sendApiResponse, validateZodSchema } from "../../utils";
+import { z } from "zod";
+import { catchAsync, sendApiResponse } from "../../utils";
+import { validateZodSchema } from "../../middlewares";
 import { auth } from "../../middlewares/auth";
 import { updateHeroSliderSchema, updateHeroSliderType } from "../../schemas";
 import { db } from "../../db";
@@ -12,7 +14,10 @@ const updateSliderRoute = express.Router();
 updateSliderRoute.put(
   "/edit/:id",
   auth(["admin", "superadmin"]),
-  validateZodSchema(updateHeroSliderSchema),
+  validateZodSchema({ 
+    params: z.object({ id: z.string() }),
+    body: updateHeroSliderSchema 
+  }),
   catchAsync(async (req, res) => {
     const { id } = req.params;
     const updateData = req.body as updateHeroSliderType;

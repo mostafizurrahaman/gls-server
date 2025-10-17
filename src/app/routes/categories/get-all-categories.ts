@@ -1,67 +1,69 @@
 // controllers/categories/get-all-categories.controller.ts
 import express from "express";
-import { catchAsync, sendApiResponse } from "../../utils";
 import httpStatus from "http-status";
 import { db } from "../../db";
+import { catchAsync, sendApiResponse } from "../../utils";
+import { validateZodSchema } from "../../middlewares";
+import {
+  getAllCategoriesQuerySchema,
+  type GetAllCategoriesQueryType,
+} from "../../schemas/categories";
 
 export const getAllCategoriesRoute = express.Router();
 
 getAllCategoriesRoute.get(
   "/",
+  validateZodSchema({ query: getAllCategoriesQuerySchema }),
   catchAsync(async (req, res) => {
+    const query = req.query as unknown as GetAllCategoriesQueryType;
     const {
-      page = "1",
-      limit = "10",
-      sortBy = "sortOrder",
-      sortOrder = "asc",
+      page,
+      limit,
+      sortBy,
+      sortOrder,
       isActive,
       isPremium,
       isRepairingService,
       isShowHome,
       search,
-    } = req.query;
+    } = query;
 
-    const pageNum = parseInt(page as string);
-    const limitNum = parseInt(limit as string);
-    const skip = (pageNum - 1) * limitNum;
+    const skip = (page - 1) * limit;
 
-    // Build where clause
-    const where: any = {};
+    const where: Record<string, unknown> = {};
 
-    if (isActive !== undefined) {
-      where.isActive = isActive === "true";
+    if (typeof isActive === "boolean") {
+      where.isActive = isActive;
     }
 
-    if (isPremium !== undefined) {
-      where.isPremium = isPremium === "true";
+    if (typeof isPremium === "boolean") {
+      where.isPremium = isPremium;
     }
 
-    if (isRepairingService !== undefined) {
-      where.isRepairingService = isRepairingService === "true";
+    if (typeof isRepairingService === "boolean") {
+      where.isRepairingService = isRepairingService;
     }
 
-    if (isShowHome !== undefined) {
-      where.isShowHome = isShowHome === "true";
+    if (typeof isShowHome === "boolean") {
+      where.isShowHome = isShowHome;
     }
 
     if (search) {
       where.OR = [
-        { name: { contains: search as string, mode: "insensitive" } },
-        { tagline: { contains: search as string, mode: "insensitive" } },
-        { description: { contains: search as string, mode: "insensitive" } },
+        { name: { contains: search, mode: "insensitive" } },
+        { tagline: { contains: search, mode: "insensitive" } },
+        { description: { contains: search, mode: "insensitive" } },
       ];
     }
 
-    // Get total count
     const totalCount = await db.category.count({ where });
 
-    // Get categories with pagination
     const categories = await db.category.findMany({
       where,
       skip,
-      take: limitNum,
+      take: limit,
       orderBy: {
-        [sortBy as string]: sortOrder === "asc" ? "asc" : "desc",
+        [sortBy]: sortOrder,
       },
       include: {
         categoryAddons: {
@@ -95,7 +97,7 @@ getAllCategoriesRoute.get(
       },
     });
 
-    const totalPages = Math.ceil(totalCount / limitNum);
+    const totalPages = Math.ceil(totalCount / limit);
 
     sendApiResponse(res, {
       status: httpStatus.OK,
@@ -103,8 +105,8 @@ getAllCategoriesRoute.get(
       message: "Categories retrieved successfully",
       data: categories,
       pagination: {
-        page: pageNum,
-        limit: limitNum,
+        page,
+        limit,
         total_counts: totalCount,
         total_pages: totalPages,
       },

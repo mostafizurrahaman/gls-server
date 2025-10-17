@@ -1,17 +1,28 @@
 // controllers/categories/update-category.controller.ts
 import express from "express";
-import { catchAsync, sendApiResponse } from "../../utils";
 import httpStatus from "http-status";
 import { db } from "../../db";
 import { auth } from "../../middlewares/auth";
+import { catchAsync, sendApiResponse } from "../../utils";
+import { validateZodSchema } from "../../middlewares";
+import {
+  updateCategoryParamsSchema,
+  updateCategorySchema,
+  type UpdateCategoryParamsType,
+  type UpdateCategoryType,
+} from "../../schemas/categories";
 
 export const updateCategoryRoute = express.Router();
 
 updateCategoryRoute.put(
   "/:id",
   auth(["admin", "superadmin"]),
+  validateZodSchema({
+    params: updateCategoryParamsSchema,
+    body: updateCategorySchema,
+  }),
   catchAsync(async (req, res) => {
-    const { id } = req.params;
+    const { id } = req.params as UpdateCategoryParamsType;
     const {
       name,
       tagline,
@@ -24,10 +35,9 @@ updateCategoryRoute.put(
       isActive,
       sortOrder,
       userId,
-      addons, // Optional: if provided, will replace all existing add-ons
-    } = req.body;
+      addons,
+    } = req.body as UpdateCategoryType;
 
-    // Check if category exists
     const existingCategory = await db.category.findUnique({
       where: { id },
     });
@@ -41,7 +51,6 @@ updateCategoryRoute.put(
       });
     }
 
-    // Check if name is being changed and if it conflicts with another category
     if (name && name !== existingCategory.name) {
       const nameConflict = await db.category.findUnique({
         where: { name },
@@ -57,7 +66,6 @@ updateCategoryRoute.put(
       }
     }
 
-    // Validate userId if provided
     if (userId) {
       const userExists = await db.user.findUnique({
         where: { id: userId },
@@ -73,26 +81,23 @@ updateCategoryRoute.put(
       }
     }
 
-    // If addons are provided, replace all existing add-ons
-    if (addons !== undefined) {
-      // Delete existing add-ons
-      await db.categoryAddon.deleteMany({
-        where: { parentCategoryId: id },
-      });
-
-      // Create new add-ons if provided
-      if (addons.length > 0) {
-        await db.categoryAddon.createMany({
-          data: addons.map((addonText: string, index: number) => ({
-            parentCategoryId: id,
-            addonText,
-            sortOrder: index + 1,
-          })),
-        });
-      }
+    if (Array.isArray(addons)) {
+      await db.$transaction([
+        db.categoryAddon.deleteMany({ where: { parentCategoryId: id } }),
+        ...(addons.length
+          ? [
+              db.categoryAddon.createMany({
+                data: addons.map((addonText, index) => ({
+                  parentCategoryId: id,
+                  addonText,
+                  sortOrder: index + 1,
+                })),
+              }),
+            ]
+          : []),
+      ]);
     }
 
-    // Update category
     const updatedCategory = await db.category.update({
       where: { id },
       data: {

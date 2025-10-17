@@ -1,38 +1,30 @@
 // controllers/categories/remove-category-addons.controller.ts
 import express from "express";
-import { catchAsync, sendApiResponse, validateZodSchema } from "../../utils";
 import httpStatus from "http-status";
 import { db } from "../../db";
 import { auth } from "../../middlewares/auth";
-import { removeCategoryAddOnBodySchema } from "../../schemas/category-add-ons";
+import { catchAsync, sendApiResponse } from "../../utils";
+import { validateZodSchema } from "../../middlewares";
+import {
+  removeCategoryAddOnBodySchema,
+  removeCategoryAddOnParamsSchema,
+  type RemoveCategoryAddOnBodyType,
+  type RemoveCategoryAddOnParamsType,
+} from "../../schemas/category-add-ons";
 
 export const removeCategoryAddonsRoute = express.Router();
 
 removeCategoryAddonsRoute.delete(
   "/:id/addons",
   auth(["admin", "superadmin"]),
-  validateZodSchema(removeCategoryAddOnBodySchema),
+  validateZodSchema({
+    params: removeCategoryAddOnParamsSchema,
+    body: removeCategoryAddOnBodySchema,
+  }),
   catchAsync(async (req, res) => {
-    const { id } = req.params;
-    const { addonIds, addonTexts, softDelete } = req.body;
-    // addonIds: Array of addon IDs to remove
-    // addonTexts: Array of addon texts to remove
-    // softDelete: boolean - if true, mark as inactive instead of deleting
+    const { id } = req.params as RemoveCategoryAddOnParamsType;
+    const { addonIds, addonTexts, softDelete } = req.body as RemoveCategoryAddOnBodyType;
 
-    // Validate request body
-    if (
-      (!addonIds || !Array.isArray(addonIds) || addonIds.length === 0) &&
-      (!addonTexts || !Array.isArray(addonTexts) || addonTexts.length === 0)
-    ) {
-      return sendApiResponse(res, {
-        status: httpStatus.BAD_REQUEST,
-        success: false,
-        message: "Either addonIds or addonTexts array is required",
-        data: null,
-      });
-    }
-
-    // Check if category exists
     const category = await db.category.findUnique({
       where: { id },
       include: {
@@ -49,8 +41,7 @@ removeCategoryAddonsRoute.delete(
       });
     }
 
-    // Build where clause for add-ons to remove
-    const whereClause: any = {
+    const whereClause: Record<string, unknown> = {
       parentCategoryId: id,
     };
 
@@ -60,7 +51,6 @@ removeCategoryAddonsRoute.delete(
       whereClause.addonText = { in: addonTexts };
     }
 
-    // Check if add-ons exist
     const addonsToRemove = await db.categoryAddon.findMany({
       where: whereClause,
     });
@@ -74,22 +64,15 @@ removeCategoryAddonsRoute.delete(
       });
     }
 
-    let result;
+    const result = softDelete
+      ? await db.categoryAddon.updateMany({
+          where: whereClause,
+          data: { isActive: false },
+        })
+      : await db.categoryAddon.deleteMany({
+          where: whereClause,
+        });
 
-    if (softDelete) {
-      // Soft delete - mark as inactive
-      result = await db.categoryAddon.updateMany({
-        where: whereClause,
-        data: { isActive: false },
-      });
-    } else {
-      // Hard delete
-      result = await db.categoryAddon.deleteMany({
-        where: whereClause,
-      });
-    }
-
-    // Fetch updated category
     const updatedCategory = await db.category.findUnique({
       where: { id },
       include: {
