@@ -38,6 +38,8 @@ model User {
   // Relations
   createdSliders  HeroSlider[] @relation("CreatedBy")
   modifiedSliders HeroSlider[] @relation("ModifiedBy")
+  Category Category[] @relation("createdBy")
+  
 
   @@map("users")
 }
@@ -62,9 +64,102 @@ model HeroSlider {
   // Relations
   createdByUser  User? @relation("CreatedBy", fields: [userId], references: [id], onDelete: SetNull)
   modifiedByUser User? @relation("ModifiedBy", fields: [modifiedBy], references: [id], onDelete: SetNull)
+  categories     Category[]
 
   // Indexes
   @@index([orderNumber], map: "hero_sliders_order_number_idx")
   @@index([isActive], map: "hero_sliders_is_active_idx")
   @@map("hero_sliders")
+}
+
+
+//  Categories (Main service categories like Glass, Aluminium, UPVC)
+model Category {
+  id                  String   @id @default(uuid()) @db.Uuid
+  name                String   @unique @db.VarChar(255)
+  tagline             String?  @db.Text
+  description         String?  @db.Text
+  cardBannerUrl       String   @db.VarChar(500)
+  detailsBannerUrl    String   @db.VarChar(500)
+  isPremium           Boolean  @default(false)
+  isRepairingService  Boolean  @default(false)
+  isActive            Boolean  @default(true)
+  sortOrder           Int      @default(0)
+  isShowHome          Boolean @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  userId              String? @map("user_id")
+
+  // Relations
+  services            Service[]
+  categoryAddons      CategoryAddon[]
+  createdBy           User? @relation("createdBy", fields: [userId],  references: [id], onDelete: SetNull)
+
+  @@index([isActive])
+  @@index([isPremium])
+  @@index([isRepairingService])
+  @@index([sortOrder])
+  @@map("parent_categories")
+  HeroSlider HeroSlider[]
+}
+
+// Individual Services (purchasable items within categories)
+model Service {
+  id                 String   @id @default(uuid()) @db.Uuid
+  parentCategoryId   String   @db.Uuid
+  name               String   @db.VarChar(255)
+  tagline            String   @db.Text
+  description        String?  @db.Text
+  imageUrl           String   @db.VarChar(500)
+  price              Decimal? @db.Decimal(10, 2)
+  isPremium          Boolean  @default(false)
+  isActive           Boolean  @default(true)
+  sortOrder          Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  // Relations
+  parentCategory     Category @relation(fields: [parentCategoryId], references: [id], onDelete: Cascade)
+  serviceAddons      ServiceAddon[]
+
+  @@index([parentCategoryId])
+  @@index([isActive])
+  @@index([sortOrder])
+  @@map("services")
+}
+
+// Category Add-ons (text-only add-ons for categories)
+model CategoryAddon {
+  id                 String   @id @default(uuid()) @db.Uuid
+  parentCategoryId   String   @db.Uuid
+  addonText          String   @db.VarChar(255)
+  sortOrder          Int      @default(0)
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+
+  // Relations
+  parentCategory     Category @relation(fields: [parentCategoryId], references: [id], onDelete: Cascade)
+
+  @@unique([parentCategoryId, addonText], name: "unique_category_addon")
+  @@index([parentCategoryId])
+  @@index([isActive])
+  @@map("category_addons")
+}
+
+// Service Add-ons (text-only add-ons for specific services)
+model ServiceAddon {
+  id         String   @id @default(uuid()) @db.Uuid
+  serviceId  String   @db.Uuid
+  addonText  String   @db.VarChar(255)
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  // Relations
+  service    Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([serviceId, addonText], name: "unique_service_addon")
+  @@index([serviceId])
+  @@index([isActive])
+  @@map("service_addons")
 }
