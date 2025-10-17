@@ -1,6 +1,10 @@
 // src/app/schemas/categories/update-category.ts
 import z from "zod";
 
+export const updateCategoryParamsSchema = z.object({
+  id: z.string().min(1, "Category ID is required"),
+});
+
 export const updateCategorySchema = z.object({
   name: z.string().min(1, "Name is required").optional(),
   tagline: z.string().optional(),
@@ -12,8 +16,11 @@ export const updateCategorySchema = z.object({
   isShowHome: z.boolean().optional(),
   isActive: z.boolean().optional(),
   sortOrder: z.number().int().optional(),
-  userId: z.string().optional(),
-  addons: z.array(z.string()).optional(),
+  userId: z.string().uuid("Invalid user ID format").optional(),
+  addons: z.array(z.string().min(1, "Addon text cannot be empty")).optional(),
 });
 
+export type UpdateCategoryParamsType = z.infer<
+  typeof updateCategoryParamsSchema
+>;
 export type UpdateCategoryType = z.infer<typeof updateCategorySchema>;

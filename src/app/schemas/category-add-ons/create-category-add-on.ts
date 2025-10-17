@@ -6,7 +6,7 @@ export const createCategoryAddOnParamsSchema = z.object({
 });
 
 export const createCategoryAddOnBodySchema = z.object({
-  addons: z.array(z.string()).min(1, "At least one add-on is required"),
+  addons: z.array(z.string().min(1, "Addon text cannot be empty")).min(1, "At least one add-on is required"),
 });
 
 export type CreateCategoryAddOnParamsType = z.infer<

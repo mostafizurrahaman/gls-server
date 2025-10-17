@@ -6,7 +6,7 @@ export const deleteCategoryParamsSchema = z.object({
 });
 
 export const deleteCategoryQuerySchema = z.object({
-  softDelete: z.enum(["true", "false"]).optional(),
+  softDelete: z.coerce.boolean().optional(),
 });
 
 export type DeleteCategoryParamsType = z.infer<

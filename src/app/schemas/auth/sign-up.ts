@@ -2,20 +2,20 @@ import z from "zod";
 
 export const signupSchema = z.object({
   name: z.string({
-    error: "Name is required!",
+    message: "Name is required",
   }),
   email: z
     .string({
-      error: "Email is required!",
+      message: "Email is required",
     })
-    .email("invalid Email"),
+    .email("Invalid email format"),
   profileUrl: z
     .string({
-      error: "Profileurl is required",
+      message: "Profile URL is required",
     })
-    .url("Invalid Url!")
+    .url("Invalid profile URL")
     .optional(),
   password: z.string({
-    error: "Password is required!",
+    message: "Password is required",
   }),
 });

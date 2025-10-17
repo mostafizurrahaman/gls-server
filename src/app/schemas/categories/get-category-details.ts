@@ -6,7 +6,7 @@ export const getCategoryDetailsParamsSchema = z.object({
 });
 
 export const getCategoryDetailsQuerySchema = z.object({
-  includeInactive: z.enum(["true", "false"]).optional(),
+  includeInactive: z.coerce.boolean().optional(),
 });
 
 export type GetCategoryDetailsParamsType = z.infer<
