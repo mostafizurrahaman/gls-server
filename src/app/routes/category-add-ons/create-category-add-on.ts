@@ -5,6 +5,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "../../db";
 import { auth } from "../../middlewares/auth";
 import { catchAsync, sendApiResponse } from "../../utils";
+import AppError from "../../classes/AppError";
 import { validateZodSchema } from "../../middlewares";
 import {
   createCategoryAddOnBodySchema,
@@ -22,7 +23,7 @@ addCategoryAddonsRoute.post(
     params: createCategoryAddOnParamsSchema,
     body: createCategoryAddOnBodySchema,
   }),
-  catchAsync(async (req, res) => {
+  catchAsync(async (req, res, next) => {
     const { id } = req.params as CreateCategoryAddOnParamsType;
     const { addons } = req.body as CreateCategoryAddOnBodyType;
 
@@ -37,7 +38,7 @@ addCategoryAddonsRoute.post(
           });
 
           if (!category) {
-            throw new Error("CATEGORY_NOT_FOUND");
+            throw new AppError(httpStatus.NOT_FOUND, "Category not found");
           }
 
           // Check for duplicates (case-insensitive)
@@ -50,7 +51,7 @@ addCategoryAddonsRoute.post(
           );
 
           if (duplicates.length > 0) {
-            throw new Error(`DUPLICATES:${JSON.stringify(duplicates)}`);
+            throw new AppError(httpStatus.CONFLICT, `Some add-ons already exist: ${duplicates.join(', ')}`);
           }
 
           // Get max sort order
@@ -96,27 +97,7 @@ addCategoryAddonsRoute.post(
           maxWait: 5000,
           timeout: 10000,
         }
-      )
-      .catch((error) => {
-        if (error.message === "CATEGORY_NOT_FOUND") {
-          return sendApiResponse(res, {
-            status: httpStatus.NOT_FOUND,
-            success: false,
-            message: "Category not found",
-            data: null,
-          });
-        }
-        if (error.message.startsWith("DUPLICATES:")) {
-          const duplicates = JSON.parse(error.message.split(":")[1]);
-          return sendApiResponse(res, {
-            status: httpStatus.CONFLICT,
-            success: false,
-            message: "Some add-ons already exist",
-            data: { duplicates },
-          });
-        }
-        throw error;
-      });
+      );
 
     if (!result || typeof result !== "object") return;
 

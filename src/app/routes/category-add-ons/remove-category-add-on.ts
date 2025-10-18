@@ -5,6 +5,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "../../db";
 import { auth } from "../../middlewares/auth";
 import { catchAsync, sendApiResponse } from "../../utils";
+import AppError from "../../classes/AppError";
 import { validateZodSchema } from "../../middlewares";
 import {
   removeCategoryAddOnBodySchema,
@@ -22,7 +23,7 @@ removeCategoryAddonsRoute.delete(
     params: removeCategoryAddOnParamsSchema,
     body: removeCategoryAddOnBodySchema,
   }),
-  catchAsync(async (req, res) => {
+  catchAsync(async (req, res, next) => {
     const { id } = req.params as RemoveCategoryAddOnParamsType;
     const { addonIds, addonTexts } = req.body as RemoveCategoryAddOnBodyType;
 
@@ -40,7 +41,7 @@ removeCategoryAddonsRoute.delete(
           });
 
           if (!category) {
-            throw new Error("CATEGORY_NOT_FOUND");
+            throw new AppError(httpStatus.NOT_FOUND, "Category not found");
           }
 
           // Build where clause for finding add-ons to delete
@@ -65,7 +66,7 @@ removeCategoryAddonsRoute.delete(
           });
 
           if (addonsToRemove.length === 0) {
-            throw new Error("NO_MATCHING_ADDONS");
+            throw new AppError(httpStatus.NOT_FOUND, "No matching add-ons found to remove");
           }
 
           // Get the sort orders of items to be deleted
@@ -90,9 +91,10 @@ removeCategoryAddonsRoute.delete(
           // Update sort orders to maintain continuity
           if (remainingAddons.length > 0) {
             // Calculate how many positions to shift up
+            const lastRemainingAddon = remainingAddons[remainingAddons.length - 1];
             const shiftAmount = deletedSortOrders.filter(
               (order) =>
-                order < remainingAddons[remainingAddons.length - 1].sortOrder
+                lastRemainingAddon && order < lastRemainingAddon.sortOrder
             ).length;
 
             await tx.categoryAddon.updateMany({
@@ -165,26 +167,7 @@ removeCategoryAddonsRoute.delete(
           maxWait: 5000,
           timeout: 10000,
         }
-      )
-      .catch((error) => {
-        if (error.message === "CATEGORY_NOT_FOUND") {
-          return sendApiResponse(res, {
-            status: httpStatus.NOT_FOUND,
-            success: false,
-            message: "Category not found",
-            data: null,
-          });
-        }
-        if (error.message === "NO_MATCHING_ADDONS") {
-          return sendApiResponse(res, {
-            status: httpStatus.NOT_FOUND,
-            success: false,
-            message: "No matching add-ons found to remove",
-            data: null,
-          });
-        }
-        throw error;
-      });
+      );
 
     if (!result || typeof result !== "object") return;
 
