@@ -8,6 +8,7 @@ import {
   CreateToken,
   sendApiResponse,
 } from "../../utils";
+import AppError from "../../classes/AppError";
 
 // -----------------------------------------------------------------------------
 // ROUTER SETUP
@@ -16,7 +17,7 @@ export const loginUserRoute = express.Router();
 
 loginUserRoute.post(
   "/",
-  catchAsync(async (req, res) => {
+  catchAsync(async (req, res, next) => {
     const { email, password } = req.body;
 
     // -------------------------------------------------------------------------
@@ -27,24 +28,14 @@ loginUserRoute.post(
     });
 
     if (!user) {
-      return sendApiResponse(res, {
-        status: httpStatus.NOT_FOUND,
-        success: false,
-        data: null,
-        message: "User not found!",
-      });
+      throw new AppError(httpStatus.NOT_FOUND, "User not found!");
     }
 
     // -------------------------------------------------------------------------
     // 2️⃣ Validate user status
     // -------------------------------------------------------------------------
     if (user.userStatus !== "active") {
-      return sendApiResponse(res, {
-        status: httpStatus.UNAUTHORIZED,
-        success: false,
-        data: null,
-        message: "Your account is pending. Please contact support.",
-      });
+      throw new AppError(httpStatus.UNAUTHORIZED, "Your account is pending. Please contact support.");
     }
 
     // -------------------------------------------------------------------------
@@ -52,12 +43,7 @@ loginUserRoute.post(
     // -------------------------------------------------------------------------
     const isPasswordMatched = await compareHash(password, user.password);
     if (!isPasswordMatched) {
-      return sendApiResponse(res, {
-        status: httpStatus.UNAUTHORIZED,
-        data: null,
-        success: false,
-        message: "Invalid credentials!",
-      });
+      throw new AppError(httpStatus.UNAUTHORIZED, "Invalid credentials!");
     }
 
     // -------------------------------------------------------------------------

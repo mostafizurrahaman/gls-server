@@ -1,5 +1,6 @@
 import express from "express";
 import { catchAsync, hashPassword, sendApiResponse } from "../../utils";
+import AppError from "../../classes/AppError";
 import httpStatus from "http-status";
 import { db } from "../../db";
 
@@ -8,7 +9,7 @@ export const createUserRoute = express.Router();
 
 createUserRoute.post(
   "/",
-  catchAsync(async (req, res) => {
+  catchAsync(async (req, res, next) => {
     const { name, email, password, profileUrl } = req.body;
 
     // check is user already exist with this email:
@@ -17,12 +18,7 @@ createUserRoute.post(
     });
 
     if (isUserExists) {
-      return sendApiResponse(res, {
-        status: httpStatus.NOT_FOUND,
-        success: true,
-        message: "User already exist with this email!",
-        data: null,
-      });
+      throw new AppError(httpStatus.CONFLICT, "User already exist with this email!");
     }
 
     // convert password to hash :

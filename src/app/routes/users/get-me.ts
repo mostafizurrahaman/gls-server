@@ -11,7 +11,7 @@ export const getMe = express.Router();
 
 getMe.post(
   "/",
-  catchAsync(async (req, res) => {
+  catchAsync(async (req, res, next) => {
     const user = req.user;
 
     // get this user information :
