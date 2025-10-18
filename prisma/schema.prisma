@@ -114,7 +114,6 @@ model Service {
   price              Decimal? @db.Decimal(10, 2)
   isPremium          Boolean  @default(false)
   isActive           Boolean  @default(true)
-  sortOrder          Int      @default(0)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 
@@ -124,7 +123,6 @@ model Service {
 
   @@index([parentCategoryId])
   @@index([isActive])
-  @@index([sortOrder])
   @@map("services")
 }
 
