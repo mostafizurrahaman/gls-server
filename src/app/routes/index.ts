@@ -6,6 +6,7 @@ import { categoriesRouter } from "./categories";
 import { categoryAddOnsRouter } from "./category-add-ons";
 import { servicesRouter } from "./services";
 import { servicesAddOnRouter } from "./services-add-on";
+import { contactUsRouter } from "./contact-us";
 
 export const allRoutes = express.Router();
 
@@ -37,6 +38,10 @@ const routes = [
   {
     path: "/services/addons",
     route: servicesAddOnRouter,
+  },
+  {
+    path: "/contact-us",
+    route: contactUsRouter,
   },
 ];
 

@@ -93,6 +93,7 @@ model Category {
   // Relations
   services            Service[]
   categoryAddons      CategoryAddon[]
+  contactUsEntries    ContactUs[] @relation("ContactUsCategory")
   createdBy           User? @relation("createdBy", fields: [userId],  references: [id], onDelete: SetNull)
 
   @@index([isActive])
@@ -120,6 +121,7 @@ model Service {
   // Relations
   parentCategory     Category @relation(fields: [parentCategoryId], references: [id], onDelete: Cascade)
   serviceAddons      ServiceAddon[]
+  contactUsEntries    ContactUs[] @relation("ContactUsService")
 
   @@index([parentCategoryId])
   @@index([isActive])
@@ -160,4 +162,37 @@ model ServiceAddon {
   @@index([serviceId])
   @@index([isActive])
   @@map("service_addons")
+}
+
+// Contact Status enum
+enum ContactStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// Contact Us model
+model ContactUs {
+  id            String   @id @default(uuid()) @db.Uuid
+  fullName      String   @db.VarChar(255)
+  phoneNumber   String   @db.VarChar(20)
+  email         String?  @db.VarChar(255)
+  address       String   @db.Text
+  parentCategoryId String   @db.Uuid
+  serviceId     String   @db.Uuid
+  status        ContactStatus @default(READY)
+  images        String[] @db.Text
+  message       String   @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  parentCategory Category @relation("ContactUsCategory", fields: [parentCategoryId], references: [id], onDelete: Cascade)
+  service        Service  @relation("ContactUsService", fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([parentCategoryId])
+  @@index([serviceId])
+  @@index([status])
+  @@map("contact_us")
 }
