@@ -5,6 +5,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "../../db";
 import { auth } from "../../middlewares/auth";
 import { catchAsync, sendApiResponse } from "../../utils";
+import AppError from "../../classes/AppError";
 import { validateZodSchema } from "../../middlewares";
 import {
   updateCategoryParamsSchema,
@@ -22,7 +23,7 @@ updateCategoryRoute.put(
     params: updateCategoryParamsSchema,
     body: updateCategorySchema,
   }),
-  catchAsync(async (req, res) => {
+  catchAsync(async (req, res, next) => {
     const { id } = req.params as UpdateCategoryParamsType;
     const data = req.body as UpdateCategoryType;
 
@@ -34,7 +35,7 @@ updateCategoryRoute.put(
           });
 
           if (!existingCategory) {
-            throw new Error("CATEGORY_NOT_FOUND");
+            throw new AppError(httpStatus.NOT_FOUND, "Category not found");
           }
 
           // Check for name conflict (case-insensitive)
@@ -50,7 +51,7 @@ updateCategoryRoute.put(
             });
 
             if (nameConflict) {
-              throw new Error("DUPLICATE_NAME");
+              throw new AppError(httpStatus.CONFLICT, "Category with this name already exists");
             }
           }
 
@@ -61,7 +62,7 @@ updateCategoryRoute.put(
             });
 
             if (!userExists) {
-              throw new Error("USER_NOT_FOUND");
+              throw new AppError(httpStatus.NOT_FOUND, "User not found");
             }
           }
 
@@ -177,34 +178,7 @@ updateCategoryRoute.put(
           maxWait: 5000,
           timeout: 10000,
         }
-      )
-      .catch((error) => {
-        if (error.message === "CATEGORY_NOT_FOUND") {
-          return sendApiResponse(res, {
-            status: httpStatus.NOT_FOUND,
-            success: false,
-            message: "Category not found",
-            data: null,
-          });
-        }
-        if (error.message === "DUPLICATE_NAME") {
-          return sendApiResponse(res, {
-            status: httpStatus.CONFLICT,
-            success: false,
-            message: "Category with this name already exists",
-            data: null,
-          });
-        }
-        if (error.message === "USER_NOT_FOUND") {
-          return sendApiResponse(res, {
-            status: httpStatus.NOT_FOUND,
-            success: false,
-            message: "User not found",
-            data: null,
-          });
-        }
-        throw error;
-      });
+      );
 
     if (updatedCategory && typeof updatedCategory !== "object") return;
 

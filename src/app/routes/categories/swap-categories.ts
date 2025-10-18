@@ -5,6 +5,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "../../db";
 import { auth } from "../../middlewares/auth";
 import { catchAsync, sendApiResponse } from "../../utils";
+import AppError from "../../classes/AppError";
 import { validateZodSchema } from "../../middlewares";
 import {
   swapCategoriesSchema,
@@ -17,7 +18,7 @@ swapCategoriesRoute.post(
   "/swap",
   auth(["admin", "superadmin"]),
   validateZodSchema({ body: swapCategoriesSchema }),
-  catchAsync(async (req, res) => {
+  catchAsync(async (req, res, next) => {
     const { categoryId1, categoryId2 } = req.body as SwapCategoriesType;
 
     if (categoryId1 === categoryId2) {
@@ -38,7 +39,7 @@ swapCategoriesRoute.post(
           ]);
 
           if (!category1 || !category2) {
-            throw new Error("CATEGORIES_NOT_FOUND");
+            throw new AppError(httpStatus.NOT_FOUND, "One or both categories not found");
           }
 
           // Swap sort orders
@@ -81,18 +82,7 @@ swapCategoriesRoute.post(
           maxWait: 5000,
           timeout: 10000,
         }
-      )
-      .catch((error) => {
-        if (error.message === "CATEGORIES_NOT_FOUND") {
-          return sendApiResponse(res, {
-            status: httpStatus.NOT_FOUND,
-            success: false,
-            message: "One or both categories not found",
-            data: null,
-          });
-        }
-        throw error;
-      });
+      );
 
     if (result && !Array.isArray(result)) return;
 

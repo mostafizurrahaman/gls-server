@@ -21,7 +21,7 @@ getSingleCategoryRoute.get(
     params: getCategoryDetailsParamsSchema,
     query: getCategoryDetailsQuerySchema,
   }),
-  catchAsync(async (req, res) => {
+  catchAsync(async (req, res, next) => {
     const { id } = req.params as GetCategoryDetailsParamsType;
     const { includeInactive = false } =
       req.query as GetCategoryDetailsQueryType;

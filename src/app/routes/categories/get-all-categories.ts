@@ -9,7 +9,7 @@ export const getAllCategoriesRoute = express.Router();
 
 getAllCategoriesRoute.get(
   "/",
-  catchAsync(async (req, res) => {
+  catchAsync(async (req, res, next) => {
     const query = req.query as unknown as GetAllCategoriesQueryType;
     const {
       page,

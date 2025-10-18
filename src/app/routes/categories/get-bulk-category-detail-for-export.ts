@@ -16,7 +16,7 @@ getBulkCategoriesRoute.get(
   "/",
   auth(["admin", "superadmin"]),
   validateZodSchema({ query: getBulkCategoriesQuerySchema }),
-  catchAsync(async (req, res) => {
+  catchAsync(async (req, res, next) => {
     const where: Record<string, unknown> = {};
 
     const {

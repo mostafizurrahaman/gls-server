@@ -5,6 +5,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "../../db";
 import { auth } from "../../middlewares/auth";
 import { catchAsync, sendApiResponse } from "../../utils";
+import AppError from "../../classes/AppError";
 import { validateZodSchema } from "../../middlewares";
 import {
   createCategorySchema,
@@ -15,7 +16,7 @@ export const createCategoryRoute = express.Router();
 
 createCategoryRoute.post(
   "/",
-  catchAsync(async (req, res) => {
+  catchAsync(async (req, res, next) => {
     const data = req.body as CreateCategoryType;
 
     // Use transaction for atomic operation
@@ -33,7 +34,7 @@ createCategoryRoute.post(
           });
 
           if (existingCategory) {
-            throw new Error("DUPLICATE_CATEGORY");
+            throw new AppError(httpStatus.CONFLICT, "Category with this name already exists");
           }
 
           // Validate userId if provided
@@ -43,7 +44,7 @@ createCategoryRoute.post(
             });
 
             if (!userExists) {
-              throw new Error("USER_NOT_FOUND");
+              throw new AppError(httpStatus.NOT_FOUND, "User not found");
             }
           }
 
@@ -120,26 +121,7 @@ createCategoryRoute.post(
           maxWait: 5000,
           timeout: 10000,
         }
-      )
-      .catch((error) => {
-        if (error.message === "DUPLICATE_CATEGORY") {
-          return sendApiResponse(res, {
-            status: httpStatus.CONFLICT,
-            success: false,
-            message: "Category with this name already exists",
-            data: null,
-          });
-        }
-        if (error.message === "USER_NOT_FOUND") {
-          return sendApiResponse(res, {
-            status: httpStatus.NOT_FOUND,
-            success: false,
-            message: "User not found",
-            data: null,
-          });
-        }
-        throw error;
-      });
+      );
 
     if (category && typeof category !== "object") return;
 

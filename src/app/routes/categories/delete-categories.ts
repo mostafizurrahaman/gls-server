@@ -5,6 +5,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "../../db";
 import { auth } from "../../middlewares/auth";
 import { catchAsync, sendApiResponse } from "../../utils";
+import AppError from "../../classes/AppError";
 import { validateZodSchema } from "../../middlewares";
 import {
   deleteCategoryParamsSchema,
@@ -19,7 +20,7 @@ deleteCategoryRoute.delete(
   validateZodSchema({
     params: deleteCategoryParamsSchema,
   }),
-  catchAsync(async (req, res) => {
+  catchAsync(async (req, res, next) => {
     const { id } = req.params as DeleteCategoryParamsType;
 
     const result = await db
@@ -34,12 +35,12 @@ deleteCategoryRoute.delete(
           });
 
           if (!existingCategory) {
-            throw new Error("CATEGORY_NOT_FOUND");
+            throw new AppError(httpStatus.NOT_FOUND, "Category not found");
           }
 
           // Check if category has associated services
           if (existingCategory.services.length > 0) {
-            throw new Error(`HAS_SERVICES:${existingCategory.services.length}`);
+            throw new AppError(httpStatus.BAD_REQUEST, `Cannot delete category with ${existingCategory.services.length} associated service(s). Please remove all services first.`);
           }
 
           const deletedOrder = existingCategory.sortOrder;
@@ -70,29 +71,7 @@ deleteCategoryRoute.delete(
           maxWait: 5000,
           timeout: 10000,
         }
-      )
-      .catch((error) => {
-        if (error.message === "CATEGORY_NOT_FOUND") {
-          return sendApiResponse(res, {
-            status: httpStatus.NOT_FOUND,
-            success: false,
-            message: "Category not found",
-            data: null,
-          });
-        }
-        if (error.message.startsWith("HAS_SERVICES:")) {
-          const servicesCount = parseInt(error.message.split(":")[1]);
-          return sendApiResponse(res, {
-            status: httpStatus.BAD_REQUEST,
-            success: false,
-            message: `Cannot delete category with ${servicesCount} associated service(s). Please remove all services first.`,
-            data: {
-              servicesCount,
-            },
-          });
-        }
-        throw error;
-      });
+      );
 
     if (!result || typeof result !== "object") return;
 
