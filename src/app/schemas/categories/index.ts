@@ -5,3 +5,4 @@ export * from "./delete-category";
 export * from "./get-all-categories";
 export * from "./get-category-details";
 export * from "./get-bulk-category-detail-for-export";
+export * from "./swap-categories";

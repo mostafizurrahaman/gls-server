@@ -2,7 +2,7 @@
 import z from "zod";
 
 export const getCategoryDetailsParamsSchema = z.object({
-  id: z.string().min(1, "Category ID is required"),
+  id: z.string().uuid("Invalid category ID format"),
 });
 
 export const getCategoryDetailsQuerySchema = z.object({

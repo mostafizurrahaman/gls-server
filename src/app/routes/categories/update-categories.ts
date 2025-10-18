@@ -1,6 +1,7 @@
-// controllers/categories/update-category.controller.ts
+// src/app/routes/categories/update-categories.ts
 import express from "express";
 import httpStatus from "http-status";
+import { Prisma } from "@prisma/client";
 import { db } from "../../db";
 import { auth } from "../../middlewares/auth";
 import { catchAsync, sendApiResponse } from "../../utils";
@@ -23,115 +24,189 @@ updateCategoryRoute.put(
   }),
   catchAsync(async (req, res) => {
     const { id } = req.params as UpdateCategoryParamsType;
-    const {
-      name,
-      tagline,
-      description,
-      cardBannerUrl,
-      detailsBannerUrl,
-      isPremium,
-      isRepairingService,
-      isShowHome,
-      isActive,
-      sortOrder,
-      userId,
-      addons,
-    } = req.body as UpdateCategoryType;
+    const data = req.body as UpdateCategoryType;
 
-    const existingCategory = await db.category.findUnique({
-      where: { id },
-    });
+    const updatedCategory = await db
+      .$transaction(
+        async (tx) => {
+          const existingCategory = await tx.category.findUnique({
+            where: { id },
+          });
 
-    if (!existingCategory) {
-      return sendApiResponse(res, {
-        status: httpStatus.NOT_FOUND,
-        success: false,
-        message: "Category not found",
-        data: null,
-      });
-    }
+          if (!existingCategory) {
+            throw new Error("CATEGORY_NOT_FOUND");
+          }
 
-    if (name && name !== existingCategory.name) {
-      const nameConflict = await db.category.findUnique({
-        where: { name },
-      });
+          // Check for name conflict (case-insensitive)
+          if (data.name && data.name !== existingCategory.name) {
+            const nameConflict = await tx.category.findFirst({
+              where: {
+                name: {
+                  equals: data.name,
+                  mode: "insensitive",
+                },
+                id: { not: id },
+              },
+            });
 
-      if (nameConflict) {
-        return sendApiResponse(res, {
-          status: httpStatus.CONFLICT,
-          success: false,
-          message: "Category with this name already exists",
-          data: null,
-        });
-      }
-    }
+            if (nameConflict) {
+              throw new Error("DUPLICATE_NAME");
+            }
+          }
 
-    if (userId) {
-      const userExists = await db.user.findUnique({
-        where: { id: userId },
-      });
+          // Validate userId if provided
+          if (data.userId) {
+            const userExists = await tx.user.findUnique({
+              where: { id: data.userId },
+            });
 
-      if (!userExists) {
-        return sendApiResponse(res, {
-          status: httpStatus.NOT_FOUND,
-          success: false,
-          message: "User not found",
-          data: null,
-        });
-      }
-    }
+            if (!userExists) {
+              throw new Error("USER_NOT_FOUND");
+            }
+          }
 
-    if (Array.isArray(addons)) {
-      await db.$transaction([
-        db.categoryAddon.deleteMany({ where: { parentCategoryId: id } }),
-        ...(addons.length
-          ? [
-              db.categoryAddon.createMany({
-                data: addons.map((addonText, index) => ({
+          // Handle sort order change
+          if (
+            data.sortOrder !== undefined &&
+            data.sortOrder !== existingCategory.sortOrder
+          ) {
+            const oldOrder = existingCategory.sortOrder;
+            const newOrder = data.sortOrder;
+
+            if (newOrder > oldOrder) {
+              // Moving down: shift items up
+              await tx.category.updateMany({
+                where: {
+                  id: { not: id },
+                  sortOrder: {
+                    gt: oldOrder,
+                    lte: newOrder,
+                  },
+                },
+                data: {
+                  sortOrder: { decrement: 1 },
+                },
+              });
+            } else {
+              // Moving up: shift items down
+              await tx.category.updateMany({
+                where: {
+                  id: { not: id },
+                  sortOrder: {
+                    gte: newOrder,
+                    lt: oldOrder,
+                  },
+                },
+                data: {
+                  sortOrder: { increment: 1 },
+                },
+              });
+            }
+          }
+
+          // Handle add-ons update
+          if (Array.isArray(data.addons)) {
+            // Remove existing add-ons
+            await tx.categoryAddon.deleteMany({
+              where: { parentCategoryId: id },
+            });
+
+            // Add new unique add-ons
+            const uniqueAddons = [...new Set(data.addons)];
+            if (uniqueAddons.length > 0) {
+              await tx.categoryAddon.createMany({
+                data: uniqueAddons.map((addonText, index) => ({
                   parentCategoryId: id,
                   addonText,
                   sortOrder: index + 1,
                 })),
-              }),
-            ]
-          : []),
-      ]);
-    }
+              });
+            }
+          }
 
-    const updatedCategory = await db.category.update({
-      where: { id },
-      data: {
-        ...(name && { name }),
-        ...(tagline !== undefined && { tagline }),
-        ...(description !== undefined && { description }),
-        ...(cardBannerUrl && { cardBannerUrl }),
-        ...(detailsBannerUrl && { detailsBannerUrl }),
-        ...(isPremium !== undefined && { isPremium }),
-        ...(isRepairingService !== undefined && { isRepairingService }),
-        ...(isShowHome !== undefined && { isShowHome }),
-        ...(isActive !== undefined && { isActive }),
-        ...(sortOrder !== undefined && { sortOrder }),
-        ...(userId !== undefined && { userId }),
-      },
-      include: {
-        categoryAddons: {
-          where: { isActive: true },
-          orderBy: { sortOrder: "asc" },
+          // Update category
+          return await tx.category.update({
+            where: { id },
+            data: {
+              ...(data.name && { name: data.name }),
+              ...(data.tagline !== undefined && { tagline: data.tagline }),
+              ...(data.description !== undefined && {
+                description: data.description,
+              }),
+              ...(data.cardBannerUrl && { cardBannerUrl: data.cardBannerUrl }),
+              ...(data.detailsBannerUrl && {
+                detailsBannerUrl: data.detailsBannerUrl,
+              }),
+              ...(data.isPremium !== undefined && {
+                isPremium: data.isPremium,
+              }),
+              ...(data.isRepairingService !== undefined && {
+                isRepairingService: data.isRepairingService,
+              }),
+              ...(data.isShowHome !== undefined && {
+                isShowHome: data.isShowHome,
+              }),
+              ...(data.isActive !== undefined && { isActive: data.isActive }),
+              ...(data.sortOrder !== undefined && {
+                sortOrder: data.sortOrder,
+              }),
+              ...(data.userId !== undefined && { userId: data.userId }),
+            },
+            include: {
+              categoryAddons: {
+                where: { isActive: true },
+                orderBy: { sortOrder: "asc" },
+              },
+              services: {
+                where: { isActive: true },
+                orderBy: { sortOrder: "asc" },
+              },
+              createdBy: {
+                select: {
+                  id: true,
+                  name: true,
+                  email: true,
+                  profileUrl: true,
+                },
+              },
+            },
+          });
         },
-        services: {
-          where: { isActive: true },
-          orderBy: { sortOrder: "asc" },
-        },
-        createdBy: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            profileUrl: true,
-          },
-        },
-      },
-    });
+        {
+          isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+          maxWait: 5000,
+          timeout: 10000,
+        }
+      )
+      .catch((error) => {
+        if (error.message === "CATEGORY_NOT_FOUND") {
+          return sendApiResponse(res, {
+            status: httpStatus.NOT_FOUND,
+            success: false,
+            message: "Category not found",
+            data: null,
+          });
+        }
+        if (error.message === "DUPLICATE_NAME") {
+          return sendApiResponse(res, {
+            status: httpStatus.CONFLICT,
+            success: false,
+            message: "Category with this name already exists",
+            data: null,
+          });
+        }
+        if (error.message === "USER_NOT_FOUND") {
+          return sendApiResponse(res, {
+            status: httpStatus.NOT_FOUND,
+            success: false,
+            message: "User not found",
+            data: null,
+          });
+        }
+        throw error;
+      });
+
+    if (updatedCategory && typeof updatedCategory !== "object") return;
 
     sendApiResponse(res, {
       status: httpStatus.OK,

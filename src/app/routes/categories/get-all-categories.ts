@@ -3,17 +3,12 @@ import express from "express";
 import httpStatus from "http-status";
 import { db } from "../../db";
 import { catchAsync, sendApiResponse } from "../../utils";
-import { validateZodSchema } from "../../middlewares";
-import {
-  getAllCategoriesQuerySchema,
-  type GetAllCategoriesQueryType,
-} from "../../schemas/categories";
+import { type GetAllCategoriesQueryType } from "../../schemas/categories";
 
 export const getAllCategoriesRoute = express.Router();
 
 getAllCategoriesRoute.get(
   "/",
-  validateZodSchema({ query: getAllCategoriesQuerySchema }),
   catchAsync(async (req, res) => {
     const query = req.query as unknown as GetAllCategoriesQueryType;
     const {
@@ -26,6 +21,7 @@ getAllCategoriesRoute.get(
       isRepairingService,
       isShowHome,
       search,
+      userId,
     } = query;
 
     const skip = (page - 1) * limit;
@@ -46,6 +42,10 @@ getAllCategoriesRoute.get(
 
     if (typeof isShowHome === "boolean") {
       where.isShowHome = isShowHome;
+    }
+
+    if (userId) {
+      where.userId = userId;
     }
 
     if (search) {

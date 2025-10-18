@@ -2,7 +2,7 @@
 import z from "zod";
 
 export const deleteCategoryParamsSchema = z.object({
-  id: z.string().min(1, "Category ID is required"),
+  id: z.string().uuid("Invalid category ID format"),
 });
 
 export const deleteCategoryQuerySchema = z.object({
