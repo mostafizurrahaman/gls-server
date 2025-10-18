@@ -4,6 +4,8 @@ import { userRouter } from "./users";
 import { heroSliderRoutes } from "./sliders";
 import { categoriesRouter } from "./categories";
 import { categoryAddOnsRouter } from "./category-add-ons";
+import { servicesRouter } from "./services";
+import { servicesAddOnRouter } from "./services-add-on";
 
 export const allRoutes = express.Router();
 
@@ -27,6 +29,14 @@ const routes = [
   {
     path: "/categories/addons",
     route: categoryAddOnsRouter,
+  },
+  {
+    path: "/services",
+    route: servicesRouter,
+  },
+  {
+    path: "/services/addons",
+    route: servicesAddOnRouter,
   },
 ];
 
