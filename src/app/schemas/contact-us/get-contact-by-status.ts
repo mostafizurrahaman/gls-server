@@ -2,11 +2,7 @@
 import { z } from "zod";
 
 export const getContactByStatusQuerySchema = z.object({
-  status: z
-    .enum(["PENDING", "APPROVED", "REJECTED"])
-    .refine((val) => val !== "", {
-      message: "Status is required",
-    }),
+  status: z.enum(["PENDING", "APPROVED", "REJECTED"]),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce
     .number()

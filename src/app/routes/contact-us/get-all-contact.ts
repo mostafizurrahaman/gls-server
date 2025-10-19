@@ -20,6 +20,7 @@ export const getAllContacts = catchAsync(async (req: Request, res: Response, nex
     search,
     startDate,
     endDate,
+    status,
   } = query;
 
   // Build where clause

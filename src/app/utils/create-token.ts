@@ -6,7 +6,7 @@ interface IUser {
   role: string;
 }
 
-export const CreateToken = (
+export const createToken = (
   payload: IUser,
   secretToken: string,
   expiresIn: string | number

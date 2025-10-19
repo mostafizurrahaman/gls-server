@@ -5,7 +5,7 @@ import { env } from "../../configs/env";
 import {
   catchAsync,
   compareHash,
-  CreateToken,
+  createToken,
   sendApiResponse,
 } from "../../utils";
 import AppError from "../../classes/AppError";
@@ -35,7 +35,10 @@ loginUserRoute.post(
     // 2️⃣ Validate user status
     // -------------------------------------------------------------------------
     if (user.userStatus !== "active") {
-      throw new AppError(httpStatus.UNAUTHORIZED, "Your account is pending. Please contact support.");
+      throw new AppError(
+        httpStatus.UNAUTHORIZED,
+        "Your account is pending. Please contact support."
+      );
     }
 
     // -------------------------------------------------------------------------
@@ -51,13 +54,13 @@ loginUserRoute.post(
     // -------------------------------------------------------------------------
     const payload = { email: user.email, role: user.role };
 
-    const accessToken = CreateToken(
+    const accessToken = createToken(
       payload,
       env.ACCESS_TOKEN_SECRET,
       env.ACCESS_TOKEN_EXPIRES_IN
     );
 
-    const refreshToken = CreateToken(
+    const refreshToken = createToken(
       payload,
       env.REFRESH_TOKEN_SECRET,
       env.REFRESH_TOKEN_EXPIRES_IN
@@ -76,6 +79,7 @@ loginUserRoute.post(
     // -------------------------------------------------------------------------
     // 6️⃣ Send response
     // -------------------------------------------------------------------------
+    console.log(user);
     return sendApiResponse(res, {
       status: httpStatus.OK,
       success: true,
