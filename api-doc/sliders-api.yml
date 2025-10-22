@@ -1,0 +1,638 @@
+openapi: 3.0.3
+info:
+  title: Slider Management API
+  description: API endpoints for managing hero sliders in the application
+  version: 1.0.0
+  contact:
+    name: Backend Team
+servers:
+  - url: http://localhost:3000/api/v1
+    description: Development Server
+
+paths:
+  /sliders:
+    post:
+      tags:
+        - Sliders
+      summary: Create a new hero slider
+      description: Create a new hero slider with image, title, subtitle, and button configurations
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSliderRequest'
+            examples:
+              sampleSlider:
+                summary: Sample slider creation
+                value:
+                  title: "Welcome to Our Platform"
+                  subtitle: "Discover amazing features and possibilities"
+                  image:
+                    url: "https://example.com/image.jpg"
+                    publicId: "slider_123456"
+                    folder: "app/hero-sliders"
+                    altText: "Welcome banner"
+                    width: 1920
+                    height: 1080
+                    format: "jpg"
+                  buttonText: "Get Started"
+                  buttonUrl: "https://example.com/get-started"
+                  isActive: true
+                  orderNumber: 1
+      responses:
+        '201':
+          description: Slider created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SliderResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    get:
+      tags:
+        - Sliders
+      summary: Get all sliders
+      description: Retrieve all hero sliders with filtering and pagination options
+      parameters:
+        - name: active_only
+          in: query
+          description: Filter only active sliders
+          required: false
+          schema:
+            type: string
+            enum: ["true", "false"]
+            default: "true"
+        - name: sort
+          in: query
+          description: Sort order by orderNumber
+          required: false
+          schema:
+            type: string
+            enum: ["asc", "desc"]
+            default: "asc"
+        - name: limit
+          in: query
+          description: Number of items to return
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: offset
+          in: query
+          description: Number of items to skip
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Sliders retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SliderListResponse'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /sliders/get-by-id/{id}:
+    get:
+      tags:
+        - Sliders
+      summary: Get slider by ID
+      description: Retrieve a specific hero slider by its ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Slider ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Slider retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SliderResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /sliders/{id}:
+    patch:
+      tags:
+        - Sliders
+      summary: Update a slider
+      description: Update an existing hero slider with new data. Supports partial updates including content, image, and order number. Automatically handles order renumbering when order number is changed.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Slider ID
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSliderRequest'
+            examples:
+              updateTitle:
+                summary: Update slider title only
+                value:
+                  title: "Updated Title"
+              updateImage:
+                summary: Update slider image
+                value:
+                  image:
+                    url: "https://example.com/new-image.jpg"
+                    publicId: "slider_new_123"
+                    folder: "app/hero-sliders"
+                    altText: "Updated banner"
+              updateOrder:
+                summary: Update slider order position
+                value:
+                  orderNumber: 3
+              updateMultiple:
+                summary: Update multiple fields
+                value:
+                  title: "Completely Updated Slider"
+                  subtitle: "New subtitle content"
+                  isActive: false
+                  orderNumber: 2
+                  image:
+                    url: "https://example.com/final-image.jpg"
+                    publicId: "slider_final_456"
+      responses:
+        '200':
+          description: Slider updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateSliderResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /sliders/delete/{id}:
+    delete:
+      tags:
+        - Sliders
+      summary: Delete a slider
+      description: Delete a hero slider and normalize order numbers
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Slider ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Slider deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteSliderResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /sliders/swap:
+    put:
+      tags:
+        - Sliders
+      summary: Swap slider positions
+      description: Swap the order positions of two sliders
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwapSlidersRequest'
+            examples:
+              swapExample:
+                summary: Swap two sliders
+                value:
+                  sliderId1: 1
+                  sliderId2: 3
+      responses:
+        '200':
+          description: Sliders swapped successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SwapSlidersResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ImageData:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          format: uri
+          description: Image URL
+        publicId:
+          type: string
+          description: Cloudinary public ID
+          default: ""
+        folder:
+          type: string
+          description: Cloudinary folder
+          default: "app/hero-sliders"
+        altText:
+          type: string
+          description: Alternative text for accessibility
+        width:
+          type: integer
+          description: Image width in pixels
+        height:
+          type: integer
+          description: Image height in pixels
+        format:
+          type: string
+          description: Image format
+        size:
+          type: integer
+          description: Image size in bytes
+
+    CreateSliderRequest:
+      type: object
+      required:
+        - title
+        - image
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Slider title
+        subtitle:
+          type: string
+          maxLength: 255
+          description: Slider subtitle
+        buttonText:
+          type: string
+          maxLength: 100
+          description: Button text
+        buttonUrl:
+          type: string
+          format: uri
+          maxLength: 255
+          description: Button URL
+        image:
+          $ref: '#/components/schemas/ImageData'
+        isActive:
+          type: boolean
+          default: true
+          description: Whether slider is active
+        orderNumber:
+          type: integer
+          minimum: 1
+          description: Manual order number (optional)
+
+    UpdateSliderRequest:
+      type: object
+      description: All fields are optional - send only the fields you want to update. Order number changes will automatically reposition other sliders.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Updated slider title
+        subtitle:
+          type: string
+          maxLength: 255
+          description: Updated slider subtitle
+        buttonText:
+          type: string
+          maxLength: 100
+          description: Updated button text
+        buttonUrl:
+          type: string
+          format: uri
+          maxLength: 255
+          description: Updated button URL
+        image:
+          $ref: '#/components/schemas/ImageData'
+          description: New image data - will replace existing image if provided
+        isActive:
+          type: boolean
+          description: Whether slider is active
+        orderNumber:
+          type: integer
+          minimum: 1
+          description: New position order - automatically handles reordering of other sliders
+
+    SwapSlidersRequest:
+      type: object
+      required:
+        - sliderId1
+        - sliderId2
+      properties:
+        sliderId1:
+          type: integer
+          description: First slider ID
+        sliderId2:
+          type: integer
+          description: Second slider ID
+
+    Slider:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Slider ID
+        title:
+          type: string
+          description: Slider title
+        subtitle:
+          type: string
+          description: Slider subtitle
+        buttonText:
+          type: string
+          description: Button text
+        buttonUrl:
+          type: string
+          description: Button URL
+        isActive:
+          type: boolean
+          description: Whether slider is active
+        orderNumber:
+          type: integer
+          description: Slider order number
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+        image:
+          $ref: '#/components/schemas/ImageData'
+        createdByUser:
+          $ref: '#/components/schemas/UserInfo'
+        modifiedByUser:
+          $ref: '#/components/schemas/UserInfo'
+
+    UserInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          description: User ID
+        name:
+          type: string
+          description: User name
+        email:
+          type: string
+          format: email
+          description: User email
+
+    Pagination:
+      type: object
+      properties:
+        total:
+          type: integer
+          description: Total number of items
+        limit:
+          type: integer
+          description: Number of items per page
+        offset:
+          type: integer
+          description: Number of items skipped
+        hasMore:
+          type: boolean
+          description: Whether there are more items
+
+    ApiResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          description: HTTP status code
+        success:
+          type: boolean
+          description: Request success status
+        message:
+          type: string
+          description: Response message
+        data:
+          description: Response data
+
+    SliderResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/Slider'
+
+    UpdateSliderResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                updatedSlider:
+                  $ref: '#/components/schemas/Slider'
+                  description: The updated slider object
+                allSliders:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Slider'
+                  description: Complete list of all sliders after update with new order
+                totalCount:
+                  type: integer
+                  description: Total number of sliders
+                  example: 5
+
+    SliderListResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                sliders:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Slider'
+                pagination:
+                  $ref: '#/components/schemas/Pagination'
+
+    DeleteSliderResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                deletedSliderId:
+                  type: integer
+                  description: ID of deleted slider
+                totalRemaining:
+                  type: integer
+                  description: Total remaining sliders
+                normalized:
+                  type: boolean
+                  description: Whether order was normalized
+
+    SwapSlidersResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                slider1:
+                  type: integer
+                  description: First slider ID
+                slider2:
+                  type: integer
+                  description: Second slider ID
+                swapped:
+                  type: boolean
+                  description: Whether swap was successful
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiResponse'
+              - type: object
+                example:
+                  status: 400
+                  success: false
+                  message: "Bad request"
+                  data: null
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiResponse'
+              - type: object
+                example:
+                  status: 401
+                  success: false
+                  message: "Unauthorized"
+                  data: null
+
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiResponse'
+              - type: object
+                example:
+                  status: 403
+                  success: false
+                  message: "Forbidden"
+                  data: null
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiResponse'
+              - type: object
+                example:
+                  status: 404
+                  success: false
+                  message: "Not found"
+                  data: null
+
+    InternalServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiResponse'
+              - type: object
+                example:
+                  status: 500
+                  success: false
+                  message: "Internal server error"
+                  data: null
+
+tags:
+  - name: Sliders
+    description: Hero slider management operations

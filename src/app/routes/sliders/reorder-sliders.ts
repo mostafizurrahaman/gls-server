@@ -1,24 +1,33 @@
-// src/app/routes/sliders/swap-sliders.ts
+// src/app/routes/sliders/reorder-sliders.ts
 import express from "express";
 import { catchAsync, sendApiResponse } from "../../utils";
 import { auth } from "../../middlewares/auth";
 import { db } from "../../db";
 import status from "http-status";
 import AppError from "../../classes/AppError";
+import { z } from "zod";
+import { validateZodSchema } from "../../middlewares";
 
-const swapSlidersRoute = express.Router();
+const reorderSlidersRoute = express.Router();
 
-swapSlidersRoute.put(
+const swapSlidersSchema = z.object({
+  sliderId1: z.number().int().positive(),
+  sliderId2: z.number().int().positive(),
+});
+
+// Swap two sliders' positions
+reorderSlidersRoute.put(
   "/swap",
   auth(["admin", "superadmin"]),
+  validateZodSchema({ body: swapSlidersSchema }),
   catchAsync(async (req, res) => {
     const { sliderId1, sliderId2 } = req.body;
-    const currentUserId = req.user?.id;
+    const currentUserId = req.user?.id || null;
 
-    if (!sliderId1 || !sliderId2 || sliderId1 === sliderId2) {
+    if (sliderId1 === sliderId2) {
       throw new AppError(
         status.BAD_REQUEST,
-        "Two different slider IDs required"
+        "Cannot swap a slider with itself"
       );
     }
 
@@ -51,7 +60,12 @@ swapSlidersRoute.put(
         }),
       ]);
 
-      return { slider1: sliderId1, slider2: sliderId2, swapped: true };
+      return {
+        swapped: {
+          slider1: { id: sliderId1, newOrder: slider2.orderNumber },
+          slider2: { id: sliderId2, newOrder: slider1.orderNumber },
+        },
+      };
     });
 
     sendApiResponse(res, {
@@ -63,4 +77,4 @@ swapSlidersRoute.put(
   })
 );
 
-export default swapSlidersRoute;
+export default reorderSlidersRoute;

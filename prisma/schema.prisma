@@ -23,6 +23,29 @@ enum UserStatus {
   pending
 }
 
+// Centralized Image model for Cloudinary management
+model Image {
+  id        String   @id @default(uuid())
+  url       String   @db.Text
+  publicId  String   @unique @db.VarChar(255) @map("public_id")
+  folder    String?  @db.VarChar(255)
+  altText   String?  @db.Text @map("alt_text")
+  width     Int?
+  height    Int?
+  format    String?  @db.VarChar(10)
+  size      Int?     // Size in bytes
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  heroSliders         HeroSlider[] @relation("HeroSliderImages")
+  categoryCardBanners Category[] @relation("CategoryCardBanner")
+  categoryDetailBanners Category[] @relation("CategoryDetailBanner")
+  serviceImages       Service[] @relation("ServiceImages")
+
+  @@map("images")
+}
+
 // User model
 model User {
   id          String     @id @default(cuid())
@@ -51,24 +74,26 @@ model HeroSlider {
   subtitle    String?  @db.VarChar(255)
   buttonText  String?  @db.VarChar(100) @map("button_text")
   buttonUrl   String?  @db.VarChar(255) @map("button_url")
-  imageUrl    String   @db.Text @map("image_url")
   isActive    Boolean  @default(true) @map("is_active")
   orderNumber Int      @map("order_number")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   // Foreign keys
-  userId     String? @map("user_id")
-  modifiedBy String? @map("modified_by")
+  userId       String? @map("user_id")
+  modifiedBy   String? @map("modified_by")
+  imageId      String? @map("image_id")
 
   // Relations
   createdByUser  User? @relation("CreatedBy", fields: [userId], references: [id], onDelete: SetNull)
   modifiedByUser User? @relation("ModifiedBy", fields: [modifiedBy], references: [id], onDelete: SetNull)
+  image          Image? @relation("HeroSliderImages", fields: [imageId], references: [id], onDelete: SetNull)
   categories     Category[]
 
   // Indexes
   @@index([orderNumber], map: "hero_sliders_order_number_idx")
   @@index([isActive], map: "hero_sliders_is_active_idx")
+  @@index([imageId], map: "hero_sliders_image_id_idx")
   @@map("hero_sliders")
 }
 
@@ -79,8 +104,6 @@ model Category {
   name                String   @unique @db.VarChar(255)
   tagline             String?  @db.Text
   description         String?  @db.Text
-  cardBannerUrl       String   @db.VarChar(500)
-  detailsBannerUrl    String   @db.VarChar(500)
   isPremium           Boolean  @default(false)
   isRepairingService  Boolean  @default(false)
   isActive            Boolean  @default(true)
@@ -89,17 +112,23 @@ model Category {
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
   userId              String? @map("user_id")
+  cardImageId         String?  @map("card_image_id")
+  detailsImageId     String?  @map("details_image_id")
 
   // Relations
   services            Service[]
   categoryAddons      CategoryAddon[]
   contactUsEntries    ContactUs[] @relation("ContactUsCategory")
   createdBy           User? @relation("createdBy", fields: [userId],  references: [id], onDelete: SetNull)
+  cardImage           Image? @relation("CategoryCardBanner", fields: [cardImageId], references: [id], onDelete: SetNull)
+  detailsImage        Image? @relation("CategoryDetailBanner", fields: [detailsImageId], references: [id], onDelete: SetNull)
 
   @@index([isActive])
   @@index([isPremium])
   @@index([isRepairingService])
   @@index([sortOrder])
+  @@index([cardImageId], map: "categories_card_image_id_idx")
+  @@index([detailsImageId], map: "categories_details_image_id_idx")
   @@map("parent_categories")
   HeroSlider HeroSlider[]
 }
@@ -111,20 +140,22 @@ model Service {
   name               String   @db.VarChar(255)
   tagline            String   @db.Text
   description        String?  @db.Text
-  imageUrl           String   @db.VarChar(500)
   price              Decimal? @db.Decimal(10, 2)
   isPremium          Boolean  @default(false)
   isActive           Boolean  @default(true)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
+  imageId            String?  @map("image_id")
 
   // Relations
   parentCategory     Category @relation(fields: [parentCategoryId], references: [id], onDelete: Cascade)
+  image              Image? @relation("ServiceImages", fields: [imageId], references: [id], onDelete: SetNull)
   serviceAddons      ServiceAddon[]
   contactUsEntries    ContactUs[] @relation("ContactUsService")
 
   @@index([parentCategoryId])
   @@index([isActive])
+  @@index([imageId], map: "services_image_id_idx")
   @@map("services")
 }
 
@@ -180,7 +211,7 @@ model ContactUs {
   address       String   @db.Text
   parentCategoryId String   @db.Uuid
   serviceId     String   @db.Uuid
-  status        ContactStatus @default(READY)
+  status        ContactStatus @default(PENDING)
   images        String[] @db.Text
   message       String   @db.Text
   createdAt     DateTime @default(now()) @map("created_at")

@@ -9,8 +9,7 @@ import AppError from "../../classes/AppError";
 const getSliderRoute = express.Router();
 
 getSliderRoute.get(
-  "/get-by-id/:id",
-  auth(["admin", "superadmin"]), // Require authentication
+  "/:id",
   catchAsync(async (req, res) => {
     const { id } = req.params;
 
@@ -23,10 +22,11 @@ getSliderRoute.get(
       throw new AppError(status.BAD_REQUEST, "Invalid slider ID");
     }
 
-    // Get slider with user information
+    // Get slider with user and image information
     const slider = await db.heroSlider.findUnique({
       where: { id: sliderId },
       include: {
+        image: true,
         createdByUser: {
           select: {
             id: true,

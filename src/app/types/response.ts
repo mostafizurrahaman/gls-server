@@ -1,7 +1,7 @@
 export interface IPagination {
   limit: number;
   page: number;
-  total_counts: number;
+  total_items: number;
   total_pages: number;
 }
 

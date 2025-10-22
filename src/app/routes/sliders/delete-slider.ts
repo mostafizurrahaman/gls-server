@@ -9,8 +9,8 @@ import AppError from "../../classes/AppError";
 const deleteSliderRoute = express.Router();
 
 deleteSliderRoute.delete(
-  "/delete/:id",
-  auth(["admin", "superadmin"]), // Require authentication with roles
+  "/:id",
+  auth(["admin", "superadmin"]),
   catchAsync(async (req, res) => {
     const { id } = req.params;
     const currentUserId = req.user?.id || null;
@@ -24,55 +24,52 @@ deleteSliderRoute.delete(
       throw new AppError(status.BAD_REQUEST, "Invalid slider ID");
     }
 
-    // Check if slider exists
+    // Check if slider exists with image
     const existingSlider = await db.heroSlider.findUnique({
       where: { id: sliderId },
+      include: { image: true },
     });
 
     if (!existingSlider) {
       throw new AppError(status.NOT_FOUND, "Slider not found");
     }
 
-    // Handle deletion with order normalization
+    // Handle deletion with atomic order normalization
     const result = await db.$transaction(async (tx) => {
-      // Get all sliders (both active and inactive) ordered by current order number
-      const allSliders = await tx.heroSlider.findMany({
-        select: {
-          id: true,
-          orderNumber: true,
-          isActive: true,
-        },
-        orderBy: { orderNumber: "asc" },
-      });
+      const deletedOrderNumber = existingSlider.orderNumber;
+
+      // Delete image from DB if it exists
+      if (existingSlider.image) {
+        await tx.image.delete({ where: { id: existingSlider.image.id } });
+      }
 
       // Delete the slider
       await tx.heroSlider.delete({
         where: { id: sliderId },
       });
 
-      // Filter out the deleted slider
-      const remainingSliders = allSliders.filter((s) => s.id !== sliderId);
+      // Shift all sliders with higher order numbers down by 1
+      await tx.heroSlider.updateMany({
+        where: {
+          orderNumber: { gt: deletedOrderNumber },
+        },
+        data: {
+          orderNumber: { decrement: 1 },
+          modifiedBy: currentUserId,
+        },
+      });
 
-      // Renumber all remaining sliders sequentially starting from 1
-      for (let i = 0; i < remainingSliders.length; i++) {
-        const newOrderNumber = i + 1;
-        const slider = remainingSliders[i];
-
-        if (slider && slider.orderNumber !== newOrderNumber) {
-          await tx.heroSlider.update({
-            where: { id: slider.id },
-            data: {
-              orderNumber: newOrderNumber,
-              modifiedBy: currentUserId,
-            },
-          });
-        }
-      }
+      // Get remaining sliders
+      const remainingSliders = await tx.heroSlider.findMany({
+        include: { image: true },
+        orderBy: { orderNumber: "asc" },
+      });
 
       return {
         deletedSliderId: sliderId,
+        deletedOrderNumber,
+        remainingSliders,
         totalRemaining: remainingSliders.length,
-        normalized: true,
       };
     });
 

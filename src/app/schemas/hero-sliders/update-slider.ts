@@ -1,4 +1,5 @@
 import * as z from "zod";
+import { imageMetadataSchema } from "./create-slider";
 
 // Update schema for hero slider (all fields optional)
 export const updateHeroSliderSchema = z.object({
@@ -17,10 +18,7 @@ export const updateHeroSliderSchema = z.object({
     .url("Invalid button URL")
     .max(255, "Button URL too long (max 255 chars)")
     .optional(),
-  imageUrl: z
-    .string()
-    .url("Invalid image URL")
-    .optional(),
+  image: imageMetadataSchema.optional(),
   isActive: z.boolean().optional(),
   orderNumber: z
     .number()

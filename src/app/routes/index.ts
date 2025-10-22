@@ -20,7 +20,7 @@ const routes = [
     route: userRouter,
   },
   {
-    path: "/hr-slider",
+    path: "/sliders",
     route: heroSliderRoutes,
   },
   {

@@ -107,7 +107,7 @@ getAllCategoriesRoute.get(
       pagination: {
         page,
         limit,
-        total_counts: totalCount,
+        total_items: totalCount,
         total_pages: totalPages,
       },
     });

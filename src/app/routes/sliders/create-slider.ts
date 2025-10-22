@@ -3,7 +3,10 @@ import express from "express";
 import { catchAsync, sendApiResponse } from "../../utils";
 import { validateZodSchema } from "../../middlewares";
 import { auth } from "../../middlewares/auth";
-import { createHeroSliderSchema, createHeroSliderType } from "../../schemas";
+import {
+  createHeroSliderSchema,
+  type createHeroSliderType,
+} from "../../schemas/hero-sliders";
 import { db } from "../../db";
 import status from "http-status";
 import AppError from "../../classes/AppError";
@@ -20,7 +23,7 @@ createSliderRoute.post(
     const {
       title,
       subtitle,
-      imageUrl,
+      image: imageData,
       orderNumber,
       buttonUrl,
       buttonText,
@@ -39,20 +42,18 @@ createSliderRoute.post(
       );
     }
 
-    // Handle slider creation with transaction
+    // Handle slider creation with atomic transaction
     const result = await db.$transaction(async (tx) => {
       let finalOrderNumber = orderNumber;
 
-      // Determine the order number
       if (finalOrderNumber === undefined) {
         // If no order is specified, place it at the end
         const maxOrderResult = await tx.heroSlider.aggregate({
           _max: { orderNumber: true },
         });
-
         finalOrderNumber = (maxOrderResult._max.orderNumber || 0) + 1;
       } else {
-        // Validate order number is positive
+        // Validate order number
         if (finalOrderNumber < 1) {
           throw new AppError(
             status.BAD_REQUEST,
@@ -60,38 +61,49 @@ createSliderRoute.post(
           );
         }
 
-        // If an order number is specified, shift existing sliders
-        const existingSliders = await tx.heroSlider.findMany({
-          where: {
-            orderNumber: { gte: finalOrderNumber },
-          },
-          select: {
-            id: true,
-            orderNumber: true,
-          },
-          orderBy: { orderNumber: "desc" },
+        // Get the max order number to validate the input
+        const maxOrderResult = await tx.heroSlider.aggregate({
+          _max: { orderNumber: true },
         });
+        const maxOrder = maxOrderResult._max.orderNumber || 0;
 
-        if (existingSliders.length > 0) {
-          // Update existing sliders to shift their order numbers
-          for (const slider of existingSliders) {
-            await tx.heroSlider.update({
-              where: { id: slider.id },
-              data: {
-                orderNumber: slider.orderNumber + 1,
-                modifiedBy: currentUserId,
-              },
-            });
-          }
+        // If order number is greater than max + 1, set it to max + 1
+        if (finalOrderNumber > maxOrder + 1) {
+          finalOrderNumber = maxOrder + 1;
+        } else {
+          // Shift existing sliders with order >= finalOrderNumber
+          await tx.heroSlider.updateMany({
+            where: {
+              orderNumber: { gte: finalOrderNumber },
+            },
+            data: {
+              orderNumber: { increment: 1 },
+              modifiedBy: currentUserId,
+            },
+          });
         }
       }
+
+      // Create image record first
+      const imageRecord = await tx.image.create({
+        data: {
+          url: imageData.url,
+          publicId: imageData.publicId || `slider_${Date.now()}`,
+          folder: imageData.folder || "app/hero-sliders",
+          altText: imageData.altText || title,
+          width: imageData.width,
+          height: imageData.height,
+          format: imageData.format,
+          size: imageData.size,
+        },
+      });
 
       // Create the new slider
       const newSlider = await tx.heroSlider.create({
         data: {
           title,
           subtitle,
-          imageUrl,
+          imageId: imageRecord.id,
           orderNumber: finalOrderNumber,
           buttonUrl,
           buttonText,
@@ -99,9 +111,22 @@ createSliderRoute.post(
           userId: currentUserId,
           modifiedBy: currentUserId,
         },
+        include: {
+          image: true,
+        },
       });
 
-      return newSlider;
+      // Get all sliders to return the updated list
+      const allSliders = await tx.heroSlider.findMany({
+        include: { image: true },
+        orderBy: { orderNumber: "asc" },
+      });
+
+      return {
+        newSlider,
+        allSliders,
+        totalCount: allSliders.length,
+      };
     });
 
     sendApiResponse(res, {
