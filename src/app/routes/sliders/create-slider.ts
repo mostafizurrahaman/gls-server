@@ -116,17 +116,7 @@ createSliderRoute.post(
         },
       });
 
-      // Get all sliders to return the updated list
-      const allSliders = await tx.heroSlider.findMany({
-        include: { image: true },
-        orderBy: { orderNumber: "asc" },
-      });
-
-      return {
-        newSlider,
-        allSliders,
-        totalCount: allSliders.length,
-      };
+      return newSlider;
     });
 
     sendApiResponse(res, {

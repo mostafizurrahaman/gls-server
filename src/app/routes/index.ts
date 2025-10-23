@@ -7,6 +7,7 @@ import { categoryAddOnsRouter } from "./category-add-ons";
 import { servicesRouter } from "./services";
 import { servicesAddOnRouter } from "./services-add-on";
 import { contactUsRouter } from "./contact-us";
+import { uploadRoutes } from "./uploads/delete-image";
 
 export const allRoutes = express.Router();
 
@@ -42,6 +43,10 @@ const routes = [
   {
     path: "/contact-us",
     route: contactUsRouter,
+  },
+  {
+    path: "/uploads",
+    route: uploadRoutes,
   },
 ];
 
