@@ -1,0 +1,1948 @@
+{
+  "info": {
+    "_postman_id": "glass-website-api-2024",
+    "name": "Glass Website API - Complete Documentation",
+    "description": "Complete REST API documentation for Glass & Aluminium website backend system with image metadata structure",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "User Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Login Success",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Login successful\",\n  \"data\": {\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiIxMjM0NTY3OC1hYmNkLTEyMzQtNTY3OC05MGFiLWNkZWYxMjM0NTY3OCIsImVtYWlsIjoiYWRtaW5AZXhhbXBsZS5jb20iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE2NzI1MzQwMDAsImV4cCI6MTY3MjUzNzYwMH0.signature\",\n    \"user\": {\n      \"id\": \"12345678-abcd-1234-5678-90ab-cdef12345678\",\n      \"name\": \"Admin User\",\n      \"email\": \"admin@example.com\",\n      \"role\": \"admin\",\n      \"userStatus\": \"active\",\n      \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n      \"updatedAt\": \"2023-10-24T10:00:00.000Z\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "User Registration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Registration Success",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 201,\n  \"message\": \"User created successfully\",\n  \"data\": {\n    \"id\": \"87654321-fedc-9876-5432-10fe-dcba987654321\",\n    \"name\": \"John Doe\",\n    \"email\": \"john@example.com\",\n    \"role\": \"admin\",\n    \"userStatus\": \"pending\",\n    \"createdAt\": \"2023-10-24T10:30:00.000Z\",\n    \"updatedAt\": \"2023-10-24T10:30:00.000Z\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users?page=1&limit=10&search=&role=&status=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number for pagination"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Number of items per page"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Search users by name or email"
+                },
+                {
+                  "key": "role",
+                  "value": "",
+                  "description": "Filter by role (admin, superadmin, user)"
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "description": "Filter by status (active, blocked, pending)"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Users Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Users retrieved successfully\",\n  \"data\": {\n    \"users\": [\n      {\n        \"id\": \"12345678-abcd-1234-5678-90ab-cdef12345678\",\n        \"name\": \"Admin User\",\n        \"email\": \"admin@example.com\",\n        \"role\": \"admin\",\n        \"userStatus\": \"active\",\n        \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n        \"updatedAt\": \"2023-10-24T10:00:00.000Z\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 1,\n      \"totalPages\": 1,\n      \"hasNext\": false,\n      \"hasPrev\": false\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Smith\",\n  \"email\": \"jane@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"user\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "users"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "User Created",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 201,\n  \"message\": \"User created successfully\",\n  \"data\": {\n    \"id\": \"fedcba98-7654-3210-fedc-ba98-76543210fedc\",\n    \"name\": \"Jane Smith\",\n    \"email\": \"jane@example.com\",\n    \"role\": \"user\",\n    \"userStatus\": \"pending\",\n    \"createdAt\": \"2023-10-24T11:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T11:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories?page=1&limit=10&sortBy=sortOrder&sortOrder=asc&isActive=&isPremium=&isRepairingService=&isShowHome=&userId=&search=glass",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "sortOrder",
+                  "description": "Sort field (name, sortOrder, createdAt)"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "asc",
+                  "description": "Sort direction (asc, desc)"
+                },
+                {
+                  "key": "isActive",
+                  "value": "",
+                  "description": "Filter by active status"
+                },
+                {
+                  "key": "isPremium",
+                  "value": "",
+                  "description": "Filter by premium status"
+                },
+                {
+                  "key": "isRepairingService",
+                  "value": "",
+                  "description": "Filter by repairing service"
+                },
+                {
+                  "key": "isShowHome",
+                  "value": "",
+                  "description": "Filter by show on home"
+                },
+                {
+                  "key": "userId",
+                  "value": "",
+                  "description": "Filter by creator user ID"
+                },
+                {
+                  "key": "search",
+                  "value": "glass",
+                  "description": "Search in name, tagline, description"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Categories Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Categories retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n      \"name\": \"Glass Services\",\n      \"tagline\": \"Premium Glass Solutions\",\n      \"description\": \"Professional glass installation and repair services\",\n      \"isPremium\": false,\n      \"isRepairingService\": true,\n      \"isShowHome\": true,\n      \"isActive\": true,\n      \"sortOrder\": 1,\n      \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n      \"updatedAt\": \"2023-10-24T10:00:00.000Z\",\n      \"cardImage\": {\n        \"id\": \"img123456-abcd-1234-5678-90ab-cdef12345678\",\n        \"url\": \"https://res.cloudinary.com/example/card-image.jpg\",\n        \"publicId\": \"glass_services_card\",\n        \"folder\": \"app/categories/cards\",\n        \"altText\": \"Glass Services Card Image\",\n        \"width\": 800,\n        \"height\": 600,\n        \"format\": \"jpg\",\n        \"size\": 245760\n      },\n      \"detailsImage\": {\n        \"id\": \"img789012-fedc-9876-5432-10fe-dcba987654321\",\n        \"url\": \"https://res.cloudinary.com/example/details-image.jpg\",\n        \"publicId\": \"glass_services_details\",\n        \"folder\": \"app/categories/details\",\n        \"altText\": \"Glass Services Details Image\",\n        \"width\": 1200,\n        \"height\": 800,\n        \"format\": \"jpg\",\n        \"size\": 389120\n      },\n      \"categoryAddons\": [],\n      \"services\": [],\n      \"createdBy\": {\n        \"id\": \"12345678-abcd-1234-5678-90ab-cdef12345678\",\n        \"name\": \"Admin User\",\n        \"email\": \"admin@example.com\",\n        \"profileUrl\": null\n      }\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total_items\": 1,\n    \"total_pages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Glass Services\",\n  \"tagline\": \"Premium Glass Solutions\",\n  \"description\": \"Professional glass installation and repair services\",\n  \"cardImage\": {\n    \"url\": \"https://res.cloudinary.com/example/card-image.jpg\",\n    \"publicId\": \"glass_services_card\",\n    \"folder\": \"app/categories/cards\",\n    \"altText\": \"Glass Services Card Image\",\n    \"width\": 800,\n    \"height\": 600,\n    \"format\": \"jpg\",\n    \"size\": 245760\n  },\n  \"detailsImage\": {\n    \"url\": \"https://res.cloudinary.com/example/details-image.jpg\",\n    \"publicId\": \"glass_services_details\",\n    \"folder\": \"app/categories/details\",\n    \"altText\": \"Glass Services Details Image\",\n    \"width\": 1200,\n    \"height\": 800,\n    \"format\": \"jpg\",\n    \"size\": 389120\n  },\n  \"isPremium\": false,\n  \"isRepairingService\": true,\n  \"isShowHome\": true,\n  \"isActive\": true,\n  \"sortOrder\": 1,\n  \"userId\": \"{{userId}}\",\n  \"addons\": [\"Fast Delivery\", \"24/7 Support\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Category Created",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 201,\n  \"message\": \"Category created successfully\",\n  \"data\": {\n    \"id\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"name\": \"Glass Services\",\n    \"tagline\": \"Premium Glass Solutions\",\n    \"description\": \"Professional glass installation and repair services\",\n    \"isPremium\": false,\n    \"isRepairingService\": true,\n    \"isShowHome\": true,\n    \"isActive\": true,\n    \"sortOrder\": 1,\n    \"createdAt\": \"2023-10-24T11:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T11:00:00.000Z\",\n    \"cardImage\": {\n      \"id\": \"img123456-abcd-1234-5678-90ab-cdef12345678\",\n      \"url\": \"https://res.cloudinary.com/example/card-image.jpg\",\n      \"publicId\": \"glass_services_card\",\n      \"folder\": \"app/categories/cards\",\n      \"altText\": \"Glass Services Card Image\",\n      \"width\": 800,\n      \"height\": 600,\n      \"format\": \"jpg\",\n      \"size\": 245760\n    },\n    \"detailsImage\": {\n      \"id\": \"img789012-fedc-9876-5432-10fe-dcba987654321\",\n      \"url\": \"https://res.cloudinary.com/example/details-image.jpg\",\n      \"publicId\": \"glass_services_details\",\n      \"folder\": \"app/categories/details\",\n      \"altText\": \"Glass Services Details Image\",\n      \"width\": 1200,\n      \"height\": 800,\n      \"format\": \"jpg\",\n      \"size\": 389120\n    },\n    \"categoryAddons\": [\n      {\n        \"id\": \"addon123\",\n        \"addonText\": \"Fast Delivery\",\n        \"sortOrder\": 1,\n        \"isActive\": true\n      },\n      {\n        \"id\": \"addon456\",\n        \"addonText\": \"24/7 Support\",\n        \"sortOrder\": 2,\n        \"isActive\": true\n      }\n    ],\n    \"services\": [],\n    \"createdBy\": {\n      \"id\": \"12345678-abcd-1234-5678-90ab-cdef12345678\",\n      \"name\": \"Admin User\",\n      \"email\": \"admin@example.com\",\n      \"profileUrl\": null\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Category Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                "{{categoryId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Category Details Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Category details retrieved successfully\",\n  \"data\": {\n    \"id\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"name\": \"Glass Services\",\n    \"tagline\": \"Premium Glass Solutions\",\n    \"description\": \"Professional glass installation and repair services\",\n    \"isPremium\": false,\n    \"isRepairingService\": true,\n    \"isShowHome\": true,\n    \"isActive\": true,\n    \"sortOrder\": 1,\n    \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T10:00:00.000Z\",\n    \"cardImage\": {\n      \"id\": \"img123456-abcd-1234-5678-90ab-cdef12345678\",\n      \"url\": \"https://res.cloudinary.com/example/card-image.jpg\",\n      \"publicId\": \"glass_services_card\",\n      \"folder\": \"app/categories/cards\",\n      \"altText\": \"Glass Services Card Image\"\n    },\n    \"detailsImage\": {\n      \"id\": \"img789012-fedc-9876-5432-10fe-dcba987654321\",\n      \"url\": \"https://res.cloudinary.com/example/details-image.jpg\",\n      \"publicId\": \"glass_services_details\",\n      \"folder\": \"app/categories/details\",\n      \"altText\": \"Glass Services Details Image\"\n    },\n    \"services\": [\n      {\n        \"id\": \"svc123456-abcd-1234-5678-90ab-cdef12345678\",\n        \"name\": \"Window Installation\",\n        \"price\": 299.99,\n        \"isActive\": true,\n        \"image\": {\n          \"id\": \"img987654-fedc-3210-fedc-ba98-76543210fedc\",\n          \"url\": \"https://res.cloudinary.com/example/window-installation.jpg\",\n          \"publicId\": \"window_installation_service\",\n          \"folder\": \"app/services\",\n          \"altText\": \"Professional Window Installation\"\n        }\n      }\n    ],\n    \"categoryAddons\": [\n      {\n        \"id\": \"addon123\",\n        \"addonText\": \"Fast Delivery\",\n        \"sortOrder\": 1,\n        \"isActive\": true\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Glass Services\",\n  \"tagline\": \"Premium Glass Solutions - Updated\",\n  \"cardImage\": {\n    \"id\": \"img123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"url\": \"https://res.cloudinary.com/example/updated-card-image.jpg\",\n    \"publicId\": \"glass_services_card_updated\",\n    \"folder\": \"app/categories/cards\",\n    \"altText\": \"Updated Glass Services Card Image\"\n  },\n  \"isActive\": true,\n  \"sortOrder\": 2,\n  \"addons\": [\"Fast Delivery\", \"24/7 Support\", \"Emergency Service\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                "{{categoryId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Category Updated",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Category updated successfully\",\n  \"data\": {\n    \"id\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"name\": \"Updated Glass Services\",\n    \"tagline\": \"Premium Glass Solutions - Updated\",\n    \"description\": \"Professional glass installation and repair services\",\n    \"isPremium\": false,\n    \"isRepairingService\": true,\n    \"isShowHome\": true,\n    \"isActive\": true,\n    \"sortOrder\": 2,\n    \"createdAt\": \"2023-10-24T11:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T11:30:00.000Z\",\n    \"cardImage\": {\n      \"id\": \"img123456-abcd-1234-5678-90ab-cdef12345678\",\n      \"url\": \"https://res.cloudinary.com/example/updated-card-image.jpg\",\n      \"publicId\": \"glass_services_card_updated\",\n      \"folder\": \"app/categories/cards\",\n      \"altText\": \"Updated Glass Services Card Image\"\n    },\n    \"categoryAddons\": [\n      {\n        \"id\": \"addon123\",\n        \"addonText\": \"Fast Delivery\",\n        \"sortOrder\": 1,\n        \"isActive\": true\n      },\n      {\n        \"id\": \"addon456\",\n        \"addonText\": \"24/7 Support\",\n        \"sortOrder\": 2,\n        \"isActive\": true\n      },\n      {\n        \"id\": \"addon789\",\n        \"addonText\": \"Emergency Service\",\n        \"sortOrder\": 3,\n        \"isActive\": true\n      }\n    ],\n    \"services\": [],\n    \"createdBy\": {\n      \"id\": \"12345678-abcd-1234-5678-90ab-cdef12345678\",\n      \"name\": \"Admin User\",\n      \"email\": \"admin@example.com\",\n      \"profileUrl\": null\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories/{{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                "{{categoryId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Category Deleted",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Category deleted successfully\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Bulk Categories for Export",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories/export?ids=cat123,cat456,cat789",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "categories",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "ids",
+                  "value": "cat123,cat456,cat789",
+                  "description": "Comma-separated category IDs to export"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Categories Export Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Categories retrieved for export\",\n  \"data\": [\n    {\n      \"id\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n      \"name\": \"Glass Services\",\n      \"tagline\": \"Premium Glass Solutions\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Services",
+      "item": [
+        {
+          "name": "Get All Services",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/services?page=1&limit=10&sortBy=createdAt&sortOrder=desc&categoryId=&isActive=&isPremium=&search=window",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "services"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt",
+                  "description": "Sort field"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "desc",
+                  "description": "Sort direction"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "",
+                  "description": "Filter by category ID"
+                },
+                {
+                  "key": "isActive",
+                  "value": "",
+                  "description": "Filter by active status"
+                },
+                {
+                  "key": "isPremium",
+                  "value": "",
+                  "description": "Filter by premium status"
+                },
+                {
+                  "key": "search",
+                  "value": "window",
+                  "description": "Search in name, tagline, description"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Services Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Services retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": \"svc123456-abcd-1234-5678-90ab-cdef12345678\",\n      \"parentCategoryId\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n      \"name\": \"Window Installation\",\n      \"tagline\": \"Professional Window Installation\",\n      \"description\": \"Complete window installation service with premium quality materials\",\n      \"price\": 299.99,\n      \"isPremium\": false,\n      \"isActive\": true,\n      \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n      \"updatedAt\": \"2023-10-24T10:00:00.000Z\",\n      \"parentCategory\": {\n        \"id\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n        \"name\": \"Glass Services\",\n        \"isActive\": true\n      },\n      \"image\": {\n        \"id\": \"img987654-fedc-3210-fedc-ba98-76543210fedc\",\n        \"url\": \"https://res.cloudinary.com/example/window-installation.jpg\",\n        \"publicId\": \"window_installation_service\",\n        \"folder\": \"app/services\",\n        \"altText\": \"Professional Window Installation Service\",\n        \"width\": 1000,\n        \"height\": 750,\n        \"format\": \"jpg\",\n        \"size\": 312576\n      },\n      \"serviceAddons\": []\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total_items\": 1,\n    \"total_pages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Window Installation\",\n  \"parentCategoryId\": \"{{categoryId}}\",\n  \"tagline\": \"Professional Window Installation\",\n  \"description\": \"Complete window installation service with premium quality materials and expert installation team.\",\n  \"image\": {\n    \"url\": \"https://res.cloudinary.com/example/window-installation.jpg\",\n    \"publicId\": \"window_installation_service\",\n    \"folder\": \"app/services\",\n    \"altText\": \"Professional Window Installation Service\",\n    \"width\": 1000,\n    \"height\": 750,\n    \"format\": \"jpg\",\n    \"size\": 312576\n  },\n  \"price\": 299.99,\n  \"isPremium\": false,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/services",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "services"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Service Created",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 201,\n  \"message\": \"Service created successfully\",\n  \"data\": {\n    \"id\": \"svc123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"parentCategoryId\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"name\": \"Window Installation\",\n    \"tagline\": \"Professional Window Installation\",\n    \"description\": \"Complete window installation service with premium quality materials and expert installation team.\",\n    \"price\": 299.99,\n    \"isPremium\": false,\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T11:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T11:00:00.000Z\",\n    \"parentCategory\": {\n      \"id\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n      \"name\": \"Glass Services\",\n      \"isActive\": true\n    },\n    \"image\": {\n      \"id\": \"img987654-fedc-3210-fedc-ba98-76543210fedc\",\n      \"url\": \"https://res.cloudinary.com/example/window-installation.jpg\",\n      \"publicId\": \"window_installation_service\",\n      \"folder\": \"app/services\",\n      \"altText\": \"Professional Window Installation Service\",\n      \"width\": 1000,\n      \"height\": 750,\n      \"format\": \"jpg\",\n      \"size\": 312576\n    },\n    \"serviceAddons\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Service Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/services/{{serviceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "services",
+                "{{serviceId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Service Details Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Service details retrieved successfully\",\n  \"data\": {\n    \"id\": \"svc123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"parentCategoryId\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"name\": \"Window Installation\",\n    \"tagline\": \"Professional Window Installation\",\n    \"description\": \"Complete window installation service with premium quality materials and expert installation team.\",\n    \"price\": 299.99,\n    \"isPremium\": false,\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T10:00:00.000Z\",\n    \"parentCategory\": {\n      \"id\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n      \"name\": \"Glass Services\",\n      \"isActive\": true\n    },\n    \"image\": {\n      \"id\": \"img987654-fedc-3210-fedc-ba98-76543210fedc\",\n      \"url\": \"https://res.cloudinary.com/example/window-installation.jpg\",\n      \"publicId\": \"window_installation_service\",\n      \"folder\": \"app/services\",\n      \"altText\": \"Professional Window Installation Service\"\n    },\n    \"serviceAddons\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Service",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Window Installation\",\n  \"tagline\": \"Professional Window Installation - Updated\",\n  \"image\": {\n    \"id\": \"img987654-fedc-3210-fedc-ba98-76543210fedc\",\n    \"url\": \"https://res.cloudinary.com/example/updated-window-installation.jpg\",\n    \"publicId\": \"updated_window_installation_service\",\n    \"folder\": \"app/services\",\n    \"altText\": \"Updated Professional Window Installation Service\"\n  },\n  \"price\": 399.99,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/services/{{serviceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "services",
+                "{{serviceId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Service Updated",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Service updated successfully\",\n  \"data\": {\n    \"id\": \"svc123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"parentCategoryId\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"name\": \"Updated Window Installation\",\n    \"tagline\": \"Professional Window Installation - Updated\",\n    \"description\": \"Complete window installation service with premium quality materials and expert installation team.\",\n    \"price\": 399.99,\n    \"isPremium\": false,\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T11:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T11:30:00.000Z\",\n    \"parentCategory\": {\n      \"id\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n      \"name\": \"Glass Services\",\n      \"isActive\": true\n    },\n    \"image\": {\n      \"id\": \"img987654-fedc-3210-fedc-ba98-76543210fedc\",\n      \"url\": \"https://res.cloudinary.com/example/updated-window-installation.jpg\",\n      \"publicId\": \"updated_window_installation_service\",\n      \"folder\": \"app/services\",\n      \"altText\": \"Updated Professional Window Installation Service\"\n    },\n    \"serviceAddons\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Service",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/services/{{serviceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "services",
+                "{{serviceId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Service Deleted",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Service deleted successfully\",\n  \"data\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Bulk Services for Export",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/services/export?ids=svc123,svc456,svc789",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "services",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "ids",
+                  "value": "svc123,svc456,svc789",
+                  "description": "Comma-separated service IDs to export"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Services Export Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Services retrieved for export\",\n  \"data\": [\n    {\n      \"id\": \"svc123456-abcd-1234-5678-90ab-cdef12345678\",\n      \"name\": \"Window Installation\",\n      \"price\": 299.99\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hero Sliders",
+      "item": [
+        {
+          "name": "Get All Sliders",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sliders?isActive=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sliders"
+              ],
+              "query": [
+                {
+                  "key": "isActive",
+                  "value": "true",
+                  "description": "Filter by active status"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Sliders Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Sliders retrieved successfully\",\n  \"data\": [\n    {\n      \"id\": 1,\n      \"title\": \"Transform Your Space\",\n      \"subtitle\": \"Premium Glass Solutions\",\n      \"buttonText\": \"Get Quote\",\n      \"buttonUrl\": \"/contact-us\",\n      \"orderNumber\": 1,\n      \"isActive\": true,\n      \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n      \"updatedAt\": \"2023-10-24T10:00:00.000Z\",\n      \"image\": {\n        \"id\": \"img-slider-123\",\n        \"url\": \"https://res.cloudinary.com/example/slider-image.jpg\",\n        \"publicId\": \"slider_hero_image\",\n        \"folder\": \"app/hero-sliders\",\n        \"altText\": \"Transform Your Space with Premium Glass\"\n      }\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Slider",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Transform Your Space\",\n  \"subtitle\": \"Premium Glass Solutions\",\n  \"buttonText\": \"Get Quote\",\n  \"buttonUrl\": \"/contact-us\",\n  \"image\": {\n    \"url\": \"https://res.cloudinary.com/example/slider-image.jpg\",\n    \"publicId\": \"slider_hero_image\",\n    \"folder\": \"app/hero-sliders\",\n    \"altText\": \"Transform Your Space with Premium Glass\",\n    \"width\": 1920,\n    \"height\": 1080,\n    \"format\": \"jpg\",\n    \"size\": 512000\n  },\n  \"orderNumber\": 1,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sliders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sliders"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Slider Created",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 201,\n  \"message\": \"Slider created successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"title\": \"Transform Your Space\",\n    \"subtitle\": \"Premium Glass Solutions\",\n    \"buttonText\": \"Get Quote\",\n    \"buttonUrl\": \"/contact-us\",\n    \"orderNumber\": 1,\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T11:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T11:00:00.000Z\",\n    \"image\": {\n      \"id\": \"img-slider-123\",\n      \"url\": \"https://res.cloudinary.com/example/slider-image.jpg\",\n      \"publicId\": \"slider_hero_image\",\n      \"folder\": \"app/hero-sliders\",\n      \"altText\": \"Transform Your Space with Premium Glass\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Slider Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sliders/{{sliderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sliders",
+                "{{sliderId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Slider Details Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Slider details retrieved successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"title\": \"Transform Your Space\",\n    \"subtitle\": \"Premium Glass Solutions\",\n    \"buttonText\": \"Get Quote\",\n    \"buttonUrl\": \"/contact-us\",\n    \"orderNumber\": 1,\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T10:00:00.000Z\",\n    \"image\": {\n      \"id\": \"img-slider-123\",\n      \"url\": \"https://res.cloudinary.com/example/slider-image.jpg\",\n      \"publicId\": \"slider_hero_image\",\n      \"folder\": \"app/hero-sliders\",\n      \"altText\": \"Transform Your Space with Premium Glass\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Slider",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Transform Your Space\",\n  \"image\": {\n    \"id\": \"img-slider-123\",\n    \"url\": \"https://res.cloudinary.com/example/updated-slider-image.jpg\",\n    \"publicId\": \"updated_slider_hero_image\",\n    \"folder\": \"app/hero-sliders\",\n    \"altText\": \"Updated Transform Your Space with Premium Glass\"\n  },\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sliders/{{sliderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sliders",
+                "{{sliderId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Slider Updated",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Slider updated successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"title\": \"Updated Transform Your Space\",\n    \"subtitle\": \"Premium Glass Solutions\",\n    \"buttonText\": \"Get Quote\",\n    \"buttonUrl\": \"/contact-us\",\n    \"orderNumber\": 1,\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T11:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T11:30:00.000Z\",\n    \"image\": {\n      \"id\": \"img-slider-123\",\n      \"url\": \"https://res.cloudinary.com/example/updated-slider-image.jpg\",\n      \"publicId\": \"updated_slider_hero_image\",\n      \"folder\": \"app/hero-sliders\",\n      \"altText\": \"Updated Transform Your Space with Premium Glass\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Slider",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sliders/{{sliderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sliders",
+                "{{sliderId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Slider Deleted",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Slider deleted successfully\",\n  \"data\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Testimonials",
+      "item": [
+        {
+          "name": "Get All Testimonials",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/testimonials?page=1&limit=10&isActive=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "testimonials"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page"
+                },
+                {
+                  "key": "isActive",
+                  "value": "true",
+                  "description": "Filter by active status"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Testimonials Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Testimonials retrieved successfully\",\n  \"data\": {\n    \"testimonials\": [\n      {\n        \"id\": \"test123456-abcd-1234-5678-90ab-cdef12345678\",\n        \"name\": \"Sarah Customer\",\n        \"message\": \"Excellent service! The team was professional and efficient.\",\n        \"rating\": 5,\n        \"position\": \"Homeowner\",\n        \"company\": \"Tech Corp\",\n        \"isActive\": true,\n        \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n        \"updatedAt\": \"2023-10-24T10:00:00.000Z\",\n        \"image\": {\n          \"id\": \"img-testimonial-123\",\n          \"url\": \"https://res.cloudinary.com/example/sarah-photo.jpg\",\n          \"publicId\": \"sarah_customer_photo\",\n          \"folder\": \"app/testimonials\",\n          \"altText\": \"Sarah Customer Photo\"\n        }\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 1,\n      \"totalPages\": 1\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Testimonial",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sarah Customer\",\n  \"message\": \"Excellent service! The team was professional and efficient.\",\n  \"rating\": 5,\n  \"position\": \"Homeowner\",\n  \"company\": \"Tech Corp\",\n  \"image\": {\n    \"url\": \"https://res.cloudinary.com/example/sarah-photo.jpg\",\n    \"publicId\": \"sarah_customer_photo\",\n    \"folder\": \"app/testimonials\",\n    \"altText\": \"Sarah Customer Photo\",\n    \"width\": 400,\n    \"height\": 400,\n    \"format\": \"jpg\",\n    \"size\": 65432\n  },\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/testimonials",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "testimonials"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Testimonial Created",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 201,\n  \"message\": \"Testimonial created successfully\",\n  \"data\": {\n    \"id\": \"test123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"name\": \"Sarah Customer\",\n    \"message\": \"Excellent service! The team was professional and efficient.\",\n    \"rating\": 5,\n    \"position\": \"Homeowner\",\n    \"company\": \"Tech Corp\",\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T11:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T11:00:00.000Z\",\n    \"image\": {\n      \"id\": \"img-testimonial-123\",\n      \"url\": \"https://res.cloudinary.com/example/sarah-photo.jpg\",\n      \"publicId\": \"sarah_customer_photo\",\n      \"folder\": \"app/testimonials\",\n      \"altText\": \"Sarah Customer Photo\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Testimonial Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/testimonials/{{testimonialId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "testimonials",
+                "{{testimonialId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Testimonial Details Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Testimonial details retrieved successfully\",\n  \"data\": {\n    \"id\": \"test123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"name\": \"Sarah Customer\",\n    \"message\": \"Excellent service! The team was professional and efficient.\",\n    \"rating\": 5,\n    \"position\": \"Homeowner\",\n    \"company\": \"Tech Corp\",\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T10:00:00.000Z\",\n    \"image\": {\n      \"id\": \"img-testimonial-123\",\n      \"url\": \"https://res.cloudinary.com/example/sarah-photo.jpg\",\n      \"publicId\": \"sarah_customer_photo\",\n      \"folder\": \"app/testimonials\",\n      \"altText\": \"Sarah Customer Photo\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Testimonial",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Updated testimonial message about the great service and professional team.\",\n  \"rating\": 5,\n  \"image\": {\n    \"id\": \"img-testimonial-123\",\n    \"url\": \"https://res.cloudinary.com/example/updated-sarah-photo.jpg\",\n    \"publicId\": \"updated_sarah_customer_photo\",\n    \"folder\": \"app/testimonials\",\n    \"altText\": \"Updated Sarah Customer Photo\"\n  },\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/testimonials/{{testimonialId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "testimonials",
+                "{{testimonialId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Testimonial Updated",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Testimonial updated successfully\",\n  \"data\": {\n    \"id\": \"test123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"name\": \"Sarah Customer\",\n    \"message\": \"Updated testimonial message about the great service and professional team.\",\n    \"rating\": 5,\n    \"position\": \"Homeowner\",\n    \"company\": \"Tech Corp\",\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T11:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T11:30:00.000Z\",\n    \"image\": {\n      \"id\": \"img-testimonial-123\",\n      \"url\": \"https://res.cloudinary.com/example/updated-sarah-photo.jpg\",\n      \"publicId\": \"updated_sarah_customer_photo\",\n      \"folder\": \"app/testimonials\",\n      \"altText\": \"Updated Sarah Customer Photo\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Testimonial",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/testimonials/{{testimonialId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "testimonials",
+                "{{testimonialId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Testimonial Deleted",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Testimonial deleted successfully\",\n  \"data\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gallery",
+      "item": [
+        {
+          "name": "Get All Gallery Items",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gallery?page=1&limit=10&categoryId=&isActive=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gallery"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page"
+                },
+                {
+                  "key": "categoryId",
+                  "value": "",
+                  "description": "Filter by category ID"
+                },
+                {
+                  "key": "isActive",
+                  "value": "true",
+                  "description": "Filter by active status"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Gallery Items Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Gallery items retrieved successfully\",\n  \"data\": {\n    \"gallery\": [\n      {\n        \"id\": \"gal123456-abcd-1234-5678-90ab-cdef12345678\",\n        \"categoryId\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n        \"caption\": \"Beautiful glass installation project with modern design\",\n        \"isActive\": true,\n        \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n        \"updatedAt\": \"2023-10-24T10:00:00.000Z\",\n        \"image\": {\n          \"id\": \"img-gallery-123\",\n          \"url\": \"https://res.cloudinary.com/example/gallery-project.jpg\",\n          \"publicId\": \"glass_project_001\",\n          \"folder\": \"app/gallery\",\n          \"altText\": \"Glass Installation Project\"\n        },\n        \"category\": {\n          \"id\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n          \"name\": \"Glass Services\"\n        }\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 1,\n      \"totalPages\": 1\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Gallery Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"{{categoryId}}\",\n  \"image\": {\n    \"url\": \"https://res.cloudinary.com/example/gallery-project.jpg\",\n    \"publicId\": \"glass_project_001\",\n    \"folder\": \"app/gallery\",\n    \"altText\": \"Glass Installation Project Showcasing Modern Design\",\n    \"width\": 1200,\n    \"height\": 800,\n    \"format\": \"jpg\",\n    \"size\": 456789\n  },\n  \"caption\": \"Beautiful glass installation project with modern design and expert craftsmanship.\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gallery",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gallery"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Gallery Item Created",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 201,\n  \"message\": \"Gallery item created successfully\",\n  \"data\": {\n    \"id\": \"gal123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"categoryId\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"caption\": \"Beautiful glass installation project with modern design and expert craftsmanship.\",\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T11:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T11:00:00.000Z\",\n    \"image\": {\n      \"id\": \"img-gallery-123\",\n      \"url\": \"https://res.cloudinary.com/example/gallery-project.jpg\",\n      \"publicId\": \"glass_project_001\",\n      \"folder\": \"app/gallery\",\n      \"altText\": \"Glass Installation Project Showcasing Modern Design\"\n    },\n    \"category\": {\n      \"id\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n      \"name\": \"Glass Services\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Gallery Item Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gallery/{{galleryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gallery",
+                "{{galleryId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Gallery Item Details Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Gallery item details retrieved successfully\",\n  \"data\": {\n    \"id\": \"gal123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"categoryId\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"caption\": \"Beautiful glass installation project with modern design and expert craftsmanship.\",\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T10:00:00.000Z\",\n    \"image\": {\n      \"id\": \"img-gallery-123\",\n      \"url\": \"https://res.cloudinary.com/example/gallery-project.jpg\",\n      \"publicId\": \"glass_project_001\",\n      \"folder\": \"app/gallery\",\n      \"altText\": \"Glass Installation Project Showcasing Modern Design\"\n    },\n    \"category\": {\n      \"id\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n      \"name\": \"Glass Services\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Gallery Item",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"caption\": \"Updated gallery caption for this project showcasing our expertise.\",\n  \"image\": {\n    \"id\": \"img-gallery-123\",\n    \"url\": \"https://res.cloudinary.com/example/updated-gallery-project.jpg\",\n    \"publicId\": \"updated_glass_project_001\",\n    \"folder\": \"app/gallery\",\n    \"altText\": \"Updated Gallery Project Image\"\n  },\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gallery/{{galleryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gallery",
+                "{{galleryId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Gallery Item Updated",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Gallery item updated successfully\",\n  \"data\": {\n    \"id\": \"gal123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"categoryId\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"caption\": \"Updated gallery caption for this project showcasing our expertise.\",\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T11:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T11:30:00.000Z\",\n    \"image\": {\n      \"id\": \"img-gallery-123\",\n      \"url\": \"https://res.cloudinary.com/example/updated-gallery-project.jpg\",\n      \"publicId\": \"updated_glass_project_001\",\n      \"folder\": \"app/gallery\",\n      \"altText\": \"Updated Gallery Project Image\"\n    },\n    \"category\": {\n      \"id\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n      \"name\": \"Glass Services\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Gallery Item",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/gallery/{{galleryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "gallery",
+                "{{galleryId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Gallery Item Deleted",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Gallery item deleted successfully\",\n  \"data\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Contact",
+      "item": [
+        {
+          "name": "Get All Contact Submissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contact-us?page=1&limit=10&status=PENDING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contact-us"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Items per page"
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING",
+                  "description": "Filter by status (PENDING, APPROVED, REJECTED)"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Contact Submissions Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Contact submissions retrieved successfully\",\n  \"data\": {\n    \"contacts\": [\n      {\n        \"id\": \"cont123456-abcd-1234-5678-90ab-cdef12345678\",\n        \"fullName\": \"John Customer\",\n        \"phoneNumber\": \"+1-234-567-8900\",\n        \"email\": \"john@example.com\",\n        \"address\": \"123 Main Street, City, State 12345\",\n        \"parentCategoryId\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n        \"serviceId\": \"svc123456-abcd-1234-5678-90ab-cdef12345678\",\n        \"status\": \"PENDING\",\n        \"images\": [\"https://res.cloudinary.com/example/contact-image1.jpg\", \"https://res.cloudinary.com/example/contact-image2.jpg\"],\n        \"message\": \"I am interested in your glass installation services. Please contact me for a quote.\",\n        \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n        \"updatedAt\": \"2023-10-24T10:00:00.000Z\"\n      }\n    ],\n    \"pagination\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 1,\n      \"totalPages\": 1\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Contact Submission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"John Customer\",\n  \"phoneNumber\": \"+1-234-567-8900\",\n  \"email\": \"john@example.com\",\n  \"address\": \"123 Main Street, City, State 12345\",\n  \"parentCategoryId\": \"{{categoryId}}\",\n  \"serviceId\": \"{{serviceId}}\",\n  \"message\": \"I am interested in your glass installation services. Please contact me for a quote.\",\n  \"images\": [\"https://res.cloudinary.com/example/contact-image1.jpg\", \"https://res.cloudinary.com/example/contact-image2.jpg\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contact-us",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contact-us"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Contact Submission Created",
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 201,\n  \"message\": \"Contact submission created successfully\",\n  \"data\": {\n    \"id\": \"cont123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"fullName\": \"John Customer\",\n    \"phoneNumber\": \"+1-234-567-8900\",\n    \"email\": \"john@example.com\",\n    \"address\": \"123 Main Street, City, State 12345\",\n    \"parentCategoryId\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"serviceId\": \"svc123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"status\": \"PENDING\",\n    \"images\": [\"https://res.cloudinary.com/example/contact-image1.jpg\", \"https://res.cloudinary.com/example/contact-image2.jpg\"],\n    \"message\": \"I am interested in your glass installation services. Please contact me for a quote.\",\n    \"createdAt\": \"2023-10-24T11:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T11:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Contact Status",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contact-us/{{contactId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contact-us",
+                "{{contactId}}",
+                "status"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Contact Status Updated",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Contact submission status updated successfully\",\n  \"data\": {\n    \"id\": \"cont123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"fullName\": \"John Customer\",\n    \"phoneNumber\": \"+1-234-567-8900\",\n    \"email\": \"john@example.com\",\n    \"address\": \"123 Main Street, City, State 12345\",\n    \"parentCategoryId\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"serviceId\": \"svc123456-abcd-1234-5678-90ab-cdef12345678\",\n    \"status\": \"APPROVED\",\n    \"images\": [\"https://res.cloudinary.com/example/contact-image1.jpg\", \"https://res.cloudinary.com/example/contact-image2.jpg\"],\n    \"message\": \"I am interested in your glass installation services. Please contact me for a quote.\",\n    \"createdAt\": \"2023-10-24T11:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T11:30:00.000Z\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "About",
+      "item": [
+        {
+          "name": "Get About Page Content",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/about",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "about"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "About Content Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"About page content retrieved successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"introTitle\": \"About Our Company\",\n    \"introSubtitle\": \"Professional Glass & Aluminium Solutions\",\n    \"heroText\": \"We are a professional installation team dedicated to quality craftsmanship and exceptional customer service.\",\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T10:00:00.000Z\",\n    \"bannerImage\": {\n      \"id\": \"img-about-banner-123\",\n      \"url\": \"https://res.cloudinary.com/example/about-banner.jpg\",\n      \"publicId\": \"about_page_banner\",\n      \"folder\": \"app/about\",\n      \"altText\": \"About Page Banner Image\"\n    },\n    \"companyStory\": {\n      \"id\": \"story-123\",\n      \"title\": \"Our Story\",\n      \"content\": \"Founded with a vision to transform spaces with premium glass and aluminium solutions, we have grown to become a trusted name in the industry. Our commitment to quality and innovation has helped us build lasting relationships with our clients.\",\n      \"isActive\": true,
+      \"leftImage\": {\n        \"id\": \"img-story-left-456\",\n        \"url\": \"https://res.cloudinary.com/example/story-image.jpg\",\n        \"publicId\": \"company_story_left_image\",\n        \"folder\": \"app/about\",\n        \"altText\": \"Company Story Image\"\n      }\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Vision & Mission Blocks",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/about/blocks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "about",
+                "blocks"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Vision & Mission Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Vision & mission blocks retrieved successfully\",\n  \"data\": {\n    \"vision\": {\n      \"id\": \"vision-123\",\n      \"type\": \"VISION\",\n      \"title\": \"Our Vision\",\n      \"content\": \"To be the leading provider of innovative glass and aluminium solutions that transform spaces and enhance lives.\",\n      \"isActive\": true,\n      \"image\": {\n        \"id\": \"img-vision-456\",\n        \"url\": \"https://res.cloudinary.com/example/vision-image.jpg\",\n        \"publicId\": \"vision_block_image\",\n        \"folder\": \"app/about\",\n        \"altText\": \"Our Vision - Leading Glass Solutions\"\n      }\n    },\n    \"mission\": {\n      \"id\": \"mission-789\",\n      \"type\": \"MISSION\",\n      \"title\": \"Our Mission\",\n      \"content\": \"To deliver superior quality glass and aluminium installations with exceptional customer service, while maintaining the highest standards of safety and environmental responsibility.\",\n      \"isActive\": true,\n      \"image\": {\n        \"id\": \"img-mission-012\",\n        \"url\": \"https://res.cloudinary.com/example/mission-image.jpg\",\n        \"publicId\": \"mission_block_image\",\n        \"folder\": \"app/about\",\n        \"altText\": \"Our Mission - Quality Installations\"\n      }\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Vision & Mission Blocks",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vision\": {\n    \"title\": \"Our Vision - Updated\",\n    \"content\": \"To be the leading provider of innovative glass and aluminium solutions that transform spaces and enhance lives.\",\n    \"image\": {\n      \"id\": \"img-vision-456\",\n      \"url\": \"https://res.cloudinary.com/example/updated-vision-image.jpg\",\n      \"publicId\": \"updated_vision_block_image\",\n      \"folder\": \"app/about\",\n      \"altText\": \"Updated Our Vision - Leading Glass Solutions\"\n    },\n    \"isActive\": true\n  },\n  \"mission\": {\n    \"title\": \"Our Mission - Updated\",\n    \"content\": \"To deliver superior quality glass and aluminium installations with exceptional customer service, while maintaining the highest standards of safety and environmental responsibility.\",\n    \"image\": {\n      \"id\": \"img-mission-012\",\n      \"url\": \"https://res.cloudinary.com/example/updated-mission-image.jpg\",\n      \"publicId\": \"updated_mission_block_image\",\n      \"folder\": \"app/about\",\n      \"altText\": \"Updated Our Mission - Quality Installations\"\n    },\n    \"isActive\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/about/blocks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "about",
+                "blocks"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Vision & Mission Updated", 
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"About blocks updated successfully\",\n  \"data\": {\n    \"vision\": {\n      \"id\": \"vision-123\",\n      \"type\": \"VISION\",\n      \"title\": \"Our Vision - Updated\",\n      \"content\": \"To be the leading provider of innovative glass and aluminium solutions that transform spaces and enhance lives.\",\n      \"isActive\": true,\n      \"image\": {\n        \"id\": \"img-vision-456\",\n        \"url\": \"https://res.cloudinary.com/example/updated-vision-image.jpg\",\n        \"publicId\": \"updated_vision_block_image\",\n        \"folder\": \"app/about\",\n        \"altText\": \"Updated Our Vision - Leading Glass Solutions\"\n      }\n    },\n    \"mission\": {\n      \"id\": \"mission-789\",\n      \"type\": \"MISSION\",\n      \"title\": \"Our Mission - Updated\",\n      \"content\": \"To deliver superior quality glass and aluminium installations with exceptional customer service, while maintaining the highest standards of safety and environmental responsibility.\",\n      \"isActive\": true,\n      \"image\": {\n        \"id\": \"img-mission-012\",\n        \"url\": \"https://res.cloudinary.com/example/updated-mission-image.jpg\",\n        \"publicId\": \"updated_mission_block_image\",\n        \"folder\": \"app/about\",\n        \"altText\": \"Updated Our Mission - Quality Installations\"\n      }\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "item": [
+        {
+          "name": "Get Global Settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "settings"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Settings Retrieved",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Settings retrieved successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"siteTitle\": \"Professional Glass & Aluminium\",\n    \"siteDescription\": \"Transform your space with premium glass, aluminium & UPVC solutions.\",\n    \"logoImage\": {\n      \"id\": \"img-logo-123\",\n      \"url\": \"https://res.cloudinary.com/example/logo.png\",\n      \"publicId\": \"logo_main\",\n      \"folder\": \"logos\",\n      \"altText\": \"Company Logo\"\n    },\n    \"faviconImage\": {\n      \"id\": \"img-favicon-456\",\n      \"url\": \"https://res.cloudinary.com/example/favicon.ico\",\n      \"publicId\": \"favicon_main\",\n      \"folder\": \"favicons\",\n      \"altText\": \"Favicon\"\n    },\n    \"contactEmail\": \"info@professionalglass.com\",\n    \"contactPhone\": \"+1-234-567-8900\",\n    \"contactWhatsApp\": \"+1-234-567-8901\",\n    \"officeAddress\": \"123 Main Street, City, State 12345\",\n    \"googleMapEmbedCode\": \"<iframe src=\\\"https://maps.google.com/...\\\"></iframe>\",\n    \"socialMediaLinks\": {\n      \"facebook\": \"https://facebook.com/professionalglass\",\n      \"instagram\": \"https://instagram.com/professionalglass\",\n      \"linkedin\": \"https://linkedin.com/company/professionalglass\"\n    },\n    \"businessHours\": {\n      \"monday\": \"9:00 AM - 6:00 PM\",\n      \"tuesday\": \"9:00 AM - 6:00 PM\",\n      \"wednesday\": \"9:00 AM - 6:00 PM\",\n      \"thursday\": \"9:00 AM - 6:00 PM\",\n      \"friday\": \"9:00 AM - 6:00 PM\",\n      \"saturday\": \"10:00 AM - 4:00 PM\",\n      \"sunday\": \"Closed\"\n    },\n    \"seoMetaTitle\": \"Professional Glass & Aluminium - Premium Solutions\",\n    \"seoMetaDescription\": \"Transform your space with premium glass, aluminium & UPVC solutions.\",\n    \"seoKeywords\": \"glass, aluminium, UPVC, installation, repair, professional\",\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T10:00:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Global Settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"siteTitle\": \"Professional Glass & Aluminium - Updated\",\n  \"siteDescription\": \"Transform your space with premium glass, aluminium & UPVC solutions. Expert installation and repair services.\",\n  \"contactEmail\": \"updated@professionalglass.com\",\n  \"contactPhone\": \"+1-234-567-8900\",\n  \"contactWhatsApp\": \"+1-234-567-8901\",\n  \"officeAddress\": \"123 Updated Street, City, State 12345\",\n  \"seoMetaTitle\": \"Professional Glass & Aluminium - Premium Solutions - Updated\",\n  \"seoMetaDescription\": \"Transform your space with premium glass, aluminium & UPVC solutions. Expert installation and repair services.\",\n  \"seoKeywords\": \"glass, aluminium, UPVC, installation, repair, professional, updated\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "settings"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Settings Updated",
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"status\": 200,\n  \"message\": \"Settings updated successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"siteTitle\": \"Professional Glass & Aluminium - Updated\",\n    \"siteDescription\": \"Transform your space with premium glass, aluminium & UPVC solutions. Expert installation and repair services.\",\n    \"logoImage\": {\n      \"id\": \"img-logo-123\",\n      \"url\": \"https://res.cloudinary.com/example/logo.png\",\n      \"publicId\": \"logo_main\",\n      \"folder\": \"logos\",\n      \"altText\": \"Company Logo\"\n    },\n    \"faviconImage\": {\n      \"id\": \"img-favicon-456\",\n      \"url\": \"https://res.cloudinary.com/example/favicon.ico\",\n      \"publicId\": \"favicon_main\",\n      \"folder\": \"favicons\",\n      \"altText\": \"Favicon\"\n    },\n    \"contactEmail\": \"updated@professionalglass.com\",\n    \"contactPhone\": \"+1-234-567-8900\",\n    \"contactWhatsApp\": \"+1-234-567-8901\",\n    \"officeAddress\": \"123 Updated Street, City, State 12345\",\n    \"seoMetaTitle\": \"Professional Glass & Aluminium - Premium Solutions - Updated\",\n    \"seoMetaDescription\": \"Transform your space with premium glass, aluminium & UPVC solutions. Expert installation and repair services.\",\n    \"seoKeywords\": \"glass, aluminium, UPVC, installation, repair, professional, updated\",\n    \"isActive\": true,\n    \"createdAt\": \"2023-10-24T10:00:00.000Z\",\n    \"updatedAt\": \"2023-10-24T11:30:00.000Z\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerender",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Auto-fake login using local storage token if available",
+          "if (typeof localStorage !== \"undefined\") {",
+          "  const token = localStorage.getItem(\"accessToken\");",
+          "  if (token) {",
+          "    pm.environment.set(\"accessToken\", token);",
+          "  }",
+          "}",
+          "",
+          "// Auto-substitute user ID, category ID, etc. from actual responses",
+          "const sampleIds = {",
+          "  \"userId\": \"12345678-abcd-1234-5678-90ab-cdef12345678\",",
+          "  \"categoryId\": \"cat123456-abcd-1234-5678-90ab-cdef12345678\",",
+          "  \"serviceId\": \"svc123456-abcd-1234-5678-90ab-cdef12345678\",",
+          "  \"sliderId\": \"1\",",
+          "  \"contactId\": \"cont123456-abcd-1234-5678-90ab-cdef12345678\",",
+          "  \"testimonialId\": \"test123456-abcd-1234-5678-90ab-cdef12345678\",",
+          "  \"galleryId\": \"gal123456-abcd-1234-5678-90ab-cdef12345678\"",
+          "};",
+          "",
+          "Object.keys(sampleIds).forEach(key => {",
+          "  pm.environment.set(key, sampleIds[key]);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "12345678-abcd-1234-5678-90ab-cdef12345678",
+      "type": "string"
+    },
+    {
+      "key": "categoryId",
+      "value": "cat123456-abcd-1234-5678-90ab-cdef12345678",
+      "type": "string"
+    },
+    {
+      "key": "serviceId",
+      "value": "svc123456-abcd-1234-5678-90ab-cdef12345678",
+      "type": "string"
+    },
+    {
+      "key": "sliderId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "contactId",
+      "value": "cont123456-abcd-1234-5678-90ab-cdef12345678",
+      "type": "string"
+    },
+    {
+      "key": "testimonialId",
+      "value": "test123456-abcd-1234-5678-90ab-cdef12345678",
+      "type": "string"
+    },
+    {
+      "key": "galleryId",
+      "value": "gal123456-abcd-1234-5678-90ab-cdef12345678",
+      "type": "string"
+    }
+  ]
+}

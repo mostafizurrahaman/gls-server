@@ -80,6 +80,32 @@ getAllCategoriesRoute.get(
             },
           },
         },
+        cardImage: {
+          select: {
+            id: true,
+            url: true,
+            publicId: true,
+            folder: true,
+            altText: true,
+            width: true,
+            height: true,
+            format: true,
+            size: true,
+          },
+        },
+        detailsImage: {
+          select: {
+            id: true,
+            url: true,
+            publicId: true,
+            folder: true,
+            altText: true,
+            width: true,
+            height: true,
+            format: true,
+            size: true,
+          },
+        },
         createdBy: {
           select: {
             id: true,

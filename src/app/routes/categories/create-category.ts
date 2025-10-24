@@ -11,6 +11,7 @@ import {
   createCategorySchema,
   type CreateCategoryType,
 } from "../../schemas/categories";
+import { handleImageSave } from "../../utils/image-helpers";
 
 export const createCategoryRoute = express.Router();
 
@@ -73,6 +74,10 @@ createCategoryRoute.post(
           });
         }
 
+        // Handle image creation
+        const cardImageId = await handleImageSave(null, data.cardImage, tx);
+        const detailsImageId = await handleImageSave(null, data.detailsImage, tx);
+
         // Create category with deduplicated add-ons
         const uniqueAddons = [...new Set(data.addons || [])];
 
@@ -81,8 +86,8 @@ createCategoryRoute.post(
             name: data.name,
             tagline: data.tagline,
             description: data.description,
-            cardImageId: data.cardImageId,
-            detailsImageId: data.detailsImageId,
+            cardImageId,
+            detailsImageId,
             isPremium: data.isPremium,
             isRepairingService: data.isRepairingService,
             isShowHome: data.isShowHome,
@@ -106,6 +111,32 @@ createCategoryRoute.post(
             services: {
               where: { isActive: true },
               orderBy: { createdAt: "asc" },
+            },
+            cardImage: {
+              select: {
+                id: true,
+                url: true,
+                publicId: true,
+                folder: true,
+                altText: true,
+                width: true,
+                height: true,
+                format: true,
+                size: true,
+              },
+            },
+            detailsImage: {
+              select: {
+                id: true,
+                url: true,
+                publicId: true,
+                folder: true,
+                altText: true,
+                width: true,
+                height: true,
+                format: true,
+                size: true,
+              },
             },
             createdBy: {
               select: {

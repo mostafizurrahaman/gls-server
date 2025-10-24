@@ -1,5 +1,6 @@
 // src/app/schemas/services/create-service.ts
 import { z } from "zod";
+import { imageMetadataSchema } from "../shared/image-metadata";
 
 export const createServiceSchema = z.object({
   parentCategoryId: z.string().uuid("Invalid category ID format"),
@@ -13,7 +14,7 @@ export const createServiceSchema = z.object({
     .string()
     .max(1000, "Description too long (max 1000 chars)")
     .optional(),
-  imageUrl: z.string().url("Invalid image URL"),
+  image: imageMetadataSchema,
   price: z.number().positive("Price must be positive").optional(),
   isPremium: z.boolean().default(false),
   isActive: z.boolean().default(true),

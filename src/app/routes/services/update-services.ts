@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "../../db";
 import { catchAsync, sendApiResponse } from "../../utils";
 import AppError from "../../classes/AppError";
+import { handleImageSave } from "../../utils/image-helpers";
 
 /**
  * Controller for updating a service by ID
@@ -12,7 +13,7 @@ import AppError from "../../classes/AppError";
 export const updateServices = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const { id } = req.params;
-    const { name, tagline, description, imageUrl, price, isPremium, isActive } =
+    const { name, tagline, description, image, price, isPremium, isActive } =
       req.body;
 
     const result = await db.$transaction(
@@ -24,6 +25,7 @@ export const updateServices = catchAsync(
             id: true,
             parentCategoryId: true,
             name: true,
+            imageId: true,
           },
         });
 
@@ -54,12 +56,15 @@ export const updateServices = catchAsync(
           }
         }
 
+        // Handle image updates
+        const imageId = await handleImageSave(existingService.imageId, image, tx);
+
         // Prepare update data (only include provided fields)
         const updateData: Partial<{
           name: string;
           tagline: string;
           description: string | null;
-          imageUrl: string;
+          imageId: string | null;
           price: Prisma.Decimal | null;
           isPremium: boolean;
           isActive: boolean;
@@ -68,7 +73,7 @@ export const updateServices = catchAsync(
         if (name !== undefined) updateData.name = name;
         if (tagline !== undefined) updateData.tagline = tagline;
         if (description !== undefined) updateData.description = description;
-        if (imageUrl !== undefined) updateData.imageUrl = imageUrl;
+        if (imageId !== existingService.imageId) updateData.imageId = imageId;
         if (price !== undefined)
           updateData.price = price
             ? new Prisma.Decimal(price.toString())
@@ -86,6 +91,19 @@ export const updateServices = catchAsync(
                 id: true,
                 name: true,
                 isActive: true,
+              },
+            },
+            image: {
+              select: {
+                id: true,
+                url: true,
+                publicId: true,
+                folder: true,
+                altText: true,
+                width: true,
+                height: true,
+                format: true,
+                size: true,
               },
             },
             serviceAddons: {

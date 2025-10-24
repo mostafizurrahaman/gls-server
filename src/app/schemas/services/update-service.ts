@@ -1,5 +1,6 @@
 // src/app/schemas/services/update-service.ts
 import { z } from "zod";
+import { imageMetadataSchema } from "../shared/image-metadata";
 
 export const updateServiceParamsSchema = z.object({
   id: z.string().uuid("Invalid service ID format"),
@@ -18,7 +19,7 @@ export const updateServiceSchema = z
       .string()
       .max(1000, "Description too long (max 1000 chars)")
       .optional(),
-    imageUrl: z.string().url("Invalid image URL").optional(),
+    image: imageMetadataSchema.optional(),
     price: z.number().positive("Price must be positive").optional(),
     isPremium: z.boolean().optional(),
     isActive: z.boolean().optional(),

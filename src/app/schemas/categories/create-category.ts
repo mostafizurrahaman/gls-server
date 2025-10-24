@@ -1,5 +1,6 @@
 // src/app/schemas/categories/create-category.ts
 import { z } from "zod";
+import { imageMetadataSchema } from "../shared/image-metadata";
 
 export const createCategorySchema = z.object({
   name: z
@@ -12,16 +13,8 @@ export const createCategorySchema = z.object({
     .string()
     .max(1000, "Description too long (max 1000 chars)")
     .optional(),
-  cardImageId: z
-    .string()
-    .uuid("Invalid card image ID format")
-    .nullable()
-    .optional(),
-  detailsImageId: z
-    .string()
-    .uuid("Invalid details image ID format")
-    .nullable()
-    .optional(),
+  cardImage: imageMetadataSchema.optional(),
+  detailsImage: imageMetadataSchema.optional(),
   isPremium: z.boolean().default(false),
   isRepairingService: z.boolean().default(false),
   isShowHome: z.boolean().default(false),

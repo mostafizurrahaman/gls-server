@@ -13,6 +13,7 @@ import {
   type UpdateCategoryParamsType,
   type UpdateCategoryType,
 } from "../../schemas/categories";
+import { handleImageSave } from "../../utils/image-helpers";
 
 export const updateCategoryRoute = express.Router();
 
@@ -107,6 +108,10 @@ updateCategoryRoute.put(
           }
         }
 
+        // Handle image updates
+        const cardImageId = await handleImageSave(existingCategory.cardImageId, data.cardImage, tx);
+        const detailsImageId = await handleImageSave(existingCategory.detailsImageId, data.detailsImage, tx);
+
         // Handle add-ons update
         if (Array.isArray(data.addons)) {
           // Remove existing add-ons
@@ -136,10 +141,8 @@ updateCategoryRoute.put(
             ...(data.description !== undefined && {
               description: data.description,
             }),
-            ...(data.cardBannerUrl && { cardBannerUrl: data.cardBannerUrl }),
-            ...(data.detailsBannerUrl && {
-              detailsBannerUrl: data.detailsBannerUrl,
-            }),
+            ...(cardImageId !== existingCategory.cardImageId && { cardImageId }),
+            ...(detailsImageId !== existingCategory.detailsImageId && { detailsImageId }),
             ...(data.isPremium !== undefined && {
               isPremium: data.isPremium,
             }),
@@ -163,6 +166,32 @@ updateCategoryRoute.put(
             services: {
               where: { isActive: true },
               orderBy: { createdAt: "asc" },
+            },
+            cardImage: {
+              select: {
+                id: true,
+                url: true,
+                publicId: true,
+                folder: true,
+                altText: true,
+                width: true,
+                height: true,
+                format: true,
+                size: true,
+              },
+            },
+            detailsImage: {
+              select: {
+                id: true,
+                url: true,
+                publicId: true,
+                folder: true,
+                altText: true,
+                width: true,
+                height: true,
+                format: true,
+                size: true,
+              },
             },
             createdBy: {
               select: {

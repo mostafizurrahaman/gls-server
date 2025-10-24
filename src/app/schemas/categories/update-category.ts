@@ -1,5 +1,6 @@
 // src/app/schemas/categories/update-category.ts
 import z from "zod";
+import { imageMetadataSchema } from "../shared/image-metadata";
 
 export const updateCategoryParamsSchema = z.object({
   id: z.string().uuid("Invalid category ID format"),
@@ -9,8 +10,8 @@ export const updateCategorySchema = z.object({
   name: z.string().min(1, "Name is required").optional(),
   tagline: z.string().optional(),
   description: z.string().optional(),
-  cardBannerUrl: z.string().url("Invalid card banner URL").optional(),
-  detailsBannerUrl: z.string().url("Invalid details banner URL").optional(),
+  cardImage: imageMetadataSchema.optional(),
+  detailsImage: imageMetadataSchema.optional(),
   isPremium: z.boolean().optional(),
   isRepairingService: z.boolean().optional(),
   isShowHome: z.boolean().optional(),

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { imageMetadataSchema } from "../shared/image-metadata";
 
 const blockSchema = z.object({
   title: z
@@ -10,7 +11,7 @@ const blockSchema = z.object({
     .string()
     .min(1, "Content is required")
     .transform((val) => val.trim()),
-  imageId: z.string().uuid("Invalid image ID").nullable().optional(),
+  image: imageMetadataSchema.optional(),
   isActive: z.boolean().optional(),
 });
 

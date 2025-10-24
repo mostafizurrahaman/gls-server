@@ -66,6 +66,19 @@ export const getAllServices = catchAsync(
             isActive: true,
           },
         },
+        image: {
+          select: {
+            id: true,
+            url: true,
+            publicId: true,
+            folder: true,
+            altText: true,
+            width: true,
+            height: true,
+            format: true,
+            size: true,
+          },
+        },
         serviceAddons: {
           where: { isActive: true },
           orderBy: { sortOrder: "asc" },

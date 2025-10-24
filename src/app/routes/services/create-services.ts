@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "../../db";
 import { catchAsync, sendApiResponse } from "../../utils";
 import AppError from "../../classes/AppError";
+import { handleImageSave } from "../../utils/image-helpers";
 
 /**
  * Controller for creating a new service
@@ -16,7 +17,7 @@ export const createServices = catchAsync(
       name,
       tagline,
       description,
-      imageUrl,
+      image,
       price,
       isPremium,
       isActive,
@@ -59,6 +60,9 @@ export const createServices = catchAsync(
           );
         }
 
+        // Handle image creation
+        const imageId = await handleImageSave(null, image, tx);
+
         // Create the service
         const newService = await tx.service.create({
           data: {
@@ -66,7 +70,7 @@ export const createServices = catchAsync(
             name,
             tagline,
             description,
-            imageId: imageUrl,
+            imageId,
             price: price ? new Prisma.Decimal(price.toString()) : null,
             isPremium: isPremium ?? false,
             isActive: isActive ?? true,
@@ -77,6 +81,19 @@ export const createServices = catchAsync(
                 id: true,
                 name: true,
                 isActive: true,
+              },
+            },
+            image: {
+              select: {
+                id: true,
+                url: true,
+                publicId: true,
+                folder: true,
+                altText: true,
+                width: true,
+                height: true,
+                format: true,
+                size: true,
               },
             },
             serviceAddons: {
