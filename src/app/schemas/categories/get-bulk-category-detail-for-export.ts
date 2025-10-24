@@ -8,7 +8,7 @@ export const getBulkCategoriesQuerySchema = z.object({
       value
         .split(",")
         .map((id) => id.trim())
-        .filter(Boolean)
+        .filter(Boolean),
     )
     .optional(),
   isActive: z.coerce.boolean().optional(),

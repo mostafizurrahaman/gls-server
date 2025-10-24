@@ -20,7 +20,7 @@ const main = async () => {
     server = app.listen(env.PORT, () => {
       console.log("ENV", env);
       console.log(
-        `Server is running on port ${env.PORT} in ${env.NODE_ENV} mode`
+        `Server is running on port ${env.PORT} in ${env.NODE_ENV} mode`,
       );
     });
   } catch (err) {

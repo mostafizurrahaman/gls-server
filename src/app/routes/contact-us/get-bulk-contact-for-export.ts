@@ -81,7 +81,7 @@ export const getBulkContactsForExport = catchAsync(
         total_available: totalCount,
       },
     });
-  }
+  },
 );
 
 export default getBulkContactsForExport;

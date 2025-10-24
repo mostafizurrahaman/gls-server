@@ -9,14 +9,14 @@ interface IUser {
 export const createToken = (
   payload: IUser,
   secretToken: string,
-  expiresIn: string | number
+  expiresIn: string | number,
 ): string => {
   const options = { expiresIn } as unknown as SignOptions;
 
   const token = jwt.sign(
     { ...payload, role: payload.role as string },
     secretToken as Secret,
-    options
+    options,
   );
 
   return token;

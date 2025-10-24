@@ -3,7 +3,7 @@ import type { IApiResponse } from "../types";
 
 export const sendApiResponse = <T, K>(
   res: Response,
-  data: IApiResponse<T, K>
+  data: IApiResponse<T, K>,
 ) => {
   return res.status(data.status).json({
     success: data.success,

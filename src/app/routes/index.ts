@@ -7,6 +7,10 @@ import { categoryAddOnsRouter } from "./category-add-ons";
 import { servicesRouter } from "./services";
 import { servicesAddOnRouter } from "./services-add-on";
 import { contactUsRouter } from "./contact-us";
+import { testimonialsRouter } from "./testimonials";
+import { galleryRouter } from "./gallery";
+import { aboutRouter } from "./about";
+import { settingsRouter } from "./settings";
 import { uploadRoutes } from "./uploads/delete-image";
 
 export const allRoutes = express.Router();
@@ -17,7 +21,7 @@ const routes = [
     route: authRouter,
   },
   {
-    path: "/user",
+    path: "/users",
     route: userRouter,
   },
   {
@@ -39,6 +43,22 @@ const routes = [
   {
     path: "/services/addons",
     route: servicesAddOnRouter,
+  },
+  {
+    path: "/testimonials",
+    route: testimonialsRouter,
+  },
+  {
+    path: "/gallery",
+    route: galleryRouter,
+  },
+  {
+    path: "/about",
+    route: aboutRouter,
+  },
+  {
+    path: "/settings",
+    route: settingsRouter,
   },
   {
     path: "/contact-us",

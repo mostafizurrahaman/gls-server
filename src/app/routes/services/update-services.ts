@@ -9,101 +9,108 @@ import AppError from "../../classes/AppError";
  * Controller for updating a service by ID
  * Supports partial updates, handles not found (404) scenarios
  */
-export const updateServices = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-  const { id } = req.params;
-  const { name, tagline, description, imageUrl, price, isPremium, isActive } = req.body;
+export const updateServices = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { id } = req.params;
+    const { name, tagline, description, imageUrl, price, isPremium, isActive } =
+      req.body;
 
-  const result = await db.$transaction(
-    async (tx) => {
-      // Check if service exists
-      const existingService = await tx.service.findUnique({
-        where: { id },
-        select: { 
-          id: true, 
-          parentCategoryId: true, 
-          name: true 
-        }
-      });
-
-      if (!existingService) {
-        throw new AppError(httpStatus.NOT_FOUND, "Service not found");
-      }
-
-      // If updating name, check for duplicates within the same category
-      if (name && name !== existingService.name) {
-        const duplicateService = await tx.service.findFirst({
-          where: {
-            parentCategoryId: existingService.parentCategoryId,
-            name: {
-              equals: name,
-              mode: "insensitive"
-            },
-            id: {
-              not: id
-            }
-          }
+    const result = await db.$transaction(
+      async (tx) => {
+        // Check if service exists
+        const existingService = await tx.service.findUnique({
+          where: { id },
+          select: {
+            id: true,
+            parentCategoryId: true,
+            name: true,
+          },
         });
 
-        if (duplicateService) {
-          throw new AppError(httpStatus.CONFLICT, "Service with this name already exists in the category");
+        if (!existingService) {
+          throw new AppError(httpStatus.NOT_FOUND, "Service not found");
         }
-      }
 
-      // Prepare update data (only include provided fields)
-      const updateData: Partial<{
-        name: string;
-        tagline: string;
-        description: string | null;
-        imageUrl: string;
-        price: Prisma.Decimal | null;
-        isPremium: boolean;
-        isActive: boolean;
-      }> = {};
+        // If updating name, check for duplicates within the same category
+        if (name && name !== existingService.name) {
+          const duplicateService = await tx.service.findFirst({
+            where: {
+              parentCategoryId: existingService.parentCategoryId,
+              name: {
+                equals: name,
+                mode: "insensitive",
+              },
+              id: {
+                not: id,
+              },
+            },
+          });
 
-      if (name !== undefined) updateData.name = name;
-      if (tagline !== undefined) updateData.tagline = tagline;
-      if (description !== undefined) updateData.description = description;
-      if (imageUrl !== undefined) updateData.imageUrl = imageUrl;
-      if (price !== undefined) updateData.price = price ? new Prisma.Decimal(price.toString()) : null;
-      if (isPremium !== undefined) updateData.isPremium = isPremium;
-      if (isActive !== undefined) updateData.isActive = isActive;
-
-      // Update the service
-      const updatedService = await tx.service.update({
-        where: { id },
-        data: updateData,
-        include: {
-          parentCategory: {
-            select: {
-              id: true,
-              name: true,
-              isActive: true
-            }
-          },
-          serviceAddons: {
-            where: { isActive: true },
-            orderBy: { sortOrder: "asc" }
+          if (duplicateService) {
+            throw new AppError(
+              httpStatus.CONFLICT,
+              "Service with this name already exists in the category",
+            );
           }
         }
-      });
 
-      return updatedService;
-    },
-    {
-      isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-      maxWait: 5000,
-      timeout: 10000
-    }
-  );
+        // Prepare update data (only include provided fields)
+        const updateData: Partial<{
+          name: string;
+          tagline: string;
+          description: string | null;
+          imageUrl: string;
+          price: Prisma.Decimal | null;
+          isPremium: boolean;
+          isActive: boolean;
+        }> = {};
 
+        if (name !== undefined) updateData.name = name;
+        if (tagline !== undefined) updateData.tagline = tagline;
+        if (description !== undefined) updateData.description = description;
+        if (imageUrl !== undefined) updateData.imageUrl = imageUrl;
+        if (price !== undefined)
+          updateData.price = price
+            ? new Prisma.Decimal(price.toString())
+            : null;
+        if (isPremium !== undefined) updateData.isPremium = isPremium;
+        if (isActive !== undefined) updateData.isActive = isActive;
 
+        // Update the service
+        const updatedService = await tx.service.update({
+          where: { id },
+          data: updateData,
+          include: {
+            parentCategory: {
+              select: {
+                id: true,
+                name: true,
+                isActive: true,
+              },
+            },
+            serviceAddons: {
+              where: { isActive: true },
+              orderBy: { sortOrder: "asc" },
+            },
+          },
+        });
 
-  sendApiResponse(res, {
-    status: httpStatus.OK,
-    success: true,
-    message: "Service updated successfully",
-    data: result
-  });
-});
+        return updatedService;
+      },
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+        maxWait: 5000,
+        timeout: 10000,
+      },
+    );
+
+    sendApiResponse(res, {
+      status: httpStatus.OK,
+      success: true,
+      message: "Service updated successfully",
+      data: result,
+    });
+  },
+);
 
 export default updateServices;

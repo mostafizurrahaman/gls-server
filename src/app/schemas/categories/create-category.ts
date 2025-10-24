@@ -12,8 +12,16 @@ export const createCategorySchema = z.object({
     .string()
     .max(1000, "Description too long (max 1000 chars)")
     .optional(),
-  cardBannerUrl: z.string().url("Invalid card banner URL"),
-  detailsBannerUrl: z.string().url("Invalid details banner URL"),
+  cardImageId: z
+    .string()
+    .uuid("Invalid card image ID format")
+    .nullable()
+    .optional(),
+  detailsImageId: z
+    .string()
+    .uuid("Invalid details image ID format")
+    .nullable()
+    .optional(),
   isPremium: z.boolean().default(false),
   isRepairingService: z.boolean().default(false),
   isShowHome: z.boolean().default(false),
@@ -30,7 +38,7 @@ export const createCategorySchema = z.object({
         .string()
         .min(1, "Addon text cannot be empty")
         .max(255, "Addon text too long")
-        .transform((val) => val.trim())
+        .transform((val) => val.trim()),
     )
     .optional()
     .default([]),

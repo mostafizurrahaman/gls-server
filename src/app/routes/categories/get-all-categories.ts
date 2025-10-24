@@ -68,15 +68,15 @@ getAllCategoriesRoute.get(
       include: {
         categoryAddons: {
           where: { isActive: true },
-          orderBy: { sortOrder: "asc" },
+          orderBy: { createdAt: "asc" },
         },
         services: {
           where: { isActive: true },
-          orderBy: { sortOrder: "asc" },
+          orderBy: { createdAt: "asc" },
           include: {
             serviceAddons: {
               where: { isActive: true },
-              orderBy: { sortOrder: "asc" },
+              orderBy: { createdAt: "asc" },
             },
           },
         },
@@ -111,5 +111,5 @@ getAllCategoriesRoute.get(
         total_pages: totalPages,
       },
     });
-  })
+  }),
 );

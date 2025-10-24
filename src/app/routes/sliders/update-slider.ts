@@ -52,7 +52,7 @@ updateSliderRoute.patch(
 
     // Check if there's actually anything to update
     const hasContentUpdates = Object.values(contentData).some(
-      (value) => value !== undefined
+      (value) => value !== undefined,
     );
     const hasImageUpdate = !!image;
     const hasOrderUpdate =
@@ -105,7 +105,7 @@ updateSliderRoute.patch(
         if (newOrderNumber < 1) {
           throw new AppError(
             status.BAD_REQUEST,
-            "Order number must be greater than 0"
+            "Order number must be greater than 0",
           );
         }
 
@@ -185,7 +185,7 @@ updateSliderRoute.patch(
       message: "Slider updated successfully",
       data: result,
     });
-  })
+  }),
 );
 
 export default updateSliderRoute;

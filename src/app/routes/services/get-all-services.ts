@@ -2,7 +2,6 @@ import { Request, Response, NextFunction } from "express";
 import httpStatus from "http-status";
 import { db } from "../../db";
 import { catchAsync, sendApiResponse } from "../../utils";
-import AppError from "../../classes/AppError";
 
 /**
  * Controller for retrieving paginated and filterable list of services
@@ -99,7 +98,7 @@ export const getAllServices = catchAsync(
         total_pages: totalPages,
       },
     });
-  }
+  },
 );
 
 export default getAllServices;

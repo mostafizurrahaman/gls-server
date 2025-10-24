@@ -12,36 +12,44 @@ const validateAndAssign = (
   schema: ZodSchema | undefined,
   data: unknown,
   fieldName: string,
-  req: Request
+  req: Request,
 ): ZodError | null => {
   if (!schema) return null;
-  
+
   const result = schema.safeParse(data);
   if (!result.success) {
     return result.error;
   }
-  
+
   // Assign parsed data back to request
-  if (fieldName === 'body') {
+  if (fieldName === "body") {
     req.body = result.data;
-  } else if (fieldName === 'params') {
+  } else if (fieldName === "params") {
     (req as any).params = result.data;
-  } else if (fieldName === 'query') {
+  } else if (fieldName === "query") {
     (req as any).query = result.data;
   }
-  
+
   return null;
 };
 
-export const validateZodSchema = (
-  schemas: SchemaTargets
-): RequestHandler => {
+export const validateZodSchema = (schemas: SchemaTargets): RequestHandler => {
   return (req, _res, next) => {
     try {
       // Validate each field and assign parsed data
-      const bodyError = validateAndAssign(schemas.body, req.body, 'body', req);
-      const paramsError = validateAndAssign(schemas.params, req.params, 'params', req);
-      const queryError = validateAndAssign(schemas.query, req.query, 'query', req);
+      const bodyError = validateAndAssign(schemas.body, req.body, "body", req);
+      const paramsError = validateAndAssign(
+        schemas.params,
+        req.params,
+        "params",
+        req,
+      );
+      const queryError = validateAndAssign(
+        schemas.query,
+        req.query,
+        "query",
+        req,
+      );
 
       // Return the first error if any
       return next(bodyError || paramsError || queryError);
@@ -50,5 +58,3 @@ export const validateZodSchema = (
     }
   };
 };
-
-

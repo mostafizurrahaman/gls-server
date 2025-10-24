@@ -5,6 +5,7 @@ import { auth } from "../../middlewares/auth";
 import { db } from "../../db";
 import status from "http-status";
 import AppError from "../../classes/AppError";
+import { deleteFromCloudinaryByPublicId } from "../../utils/delete-image-by-public-id";
 
 const deleteSliderRoute = express.Router();
 
@@ -34,21 +35,42 @@ deleteSliderRoute.delete(
       throw new AppError(status.NOT_FOUND, "Slider not found");
     }
 
-    // Handle deletion with atomic order normalization
+    // Handle atomic deletion with proper Cloudinary cleanup
     const result = await db.$transaction(async (tx) => {
       const deletedOrderNumber = existingSlider.orderNumber;
+      let cloudinaryDeletionResult = null;
 
-      // Delete image from DB if it exists
+      // Step 1: Delete from Cloudinary first (external service)
+      if (existingSlider.image) {
+        try {
+          cloudinaryDeletionResult = await deleteFromCloudinaryByPublicId(
+            existingSlider.image.publicId,
+            "image",
+          );
+          console.log(
+            `Successfully deleted Cloudinary image: ${existingSlider.image.publicId}`,
+          );
+        } catch (cloudinaryError) {
+          // If Cloudinary deletion fails, we need to fail the entire transaction
+          // to maintain data consistency
+          throw new AppError(
+            status.INTERNAL_SERVER_ERROR,
+            `Failed to delete image from Cloudinary: ${cloudinaryError instanceof Error ? cloudinaryError.message : "Unknown error"}`,
+          );
+        }
+      }
+
+      // Step 2: Delete image from DB only after successful Cloudinary deletion
       if (existingSlider.image) {
         await tx.image.delete({ where: { id: existingSlider.image.id } });
       }
 
-      // Delete the slider
+      // Step 3: Delete the slider
       await tx.heroSlider.delete({
         where: { id: sliderId },
       });
 
-      // Shift all sliders with higher order numbers down by 1
+      // Step 4: Shift all sliders with higher order numbers down by 1
       await tx.heroSlider.updateMany({
         where: {
           orderNumber: { gt: deletedOrderNumber },
@@ -70,16 +92,18 @@ deleteSliderRoute.delete(
         deletedOrderNumber,
         remainingSliders,
         totalRemaining: remainingSliders.length,
+        cloudinaryDeletion: cloudinaryDeletionResult,
       };
     });
 
     sendApiResponse(res, {
       status: status.OK,
       success: true,
-      message: "Slider deleted and order normalized successfully",
+      message:
+        "Slider deleted atomically with Cloudinary cleanup and order normalization",
       data: result,
     });
-  })
+  }),
 );
 
 export default deleteSliderRoute;

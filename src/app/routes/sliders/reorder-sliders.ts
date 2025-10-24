@@ -27,7 +27,7 @@ reorderSlidersRoute.put(
     if (sliderId1 === sliderId2) {
       throw new AppError(
         status.BAD_REQUEST,
-        "Cannot swap a slider with itself"
+        "Cannot swap a slider with itself",
       );
     }
 
@@ -74,7 +74,7 @@ reorderSlidersRoute.put(
       message: "Sliders swapped successfully",
       data: result,
     });
-  })
+  }),
 );
 
 export default reorderSlidersRoute;

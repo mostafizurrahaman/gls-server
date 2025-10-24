@@ -23,7 +23,7 @@ export const categoriesRouter = express.Router();
 categoriesRouter.get(
   "/",
   validateZodSchema({ query: getAllCategoriesQuerySchema }),
-  getAllCategoriesRoute
+  getAllCategoriesRoute,
 );
 
 // POST /categories - Create category (admin/superadmin only)
@@ -31,18 +31,18 @@ categoriesRouter.post(
   "/",
   auth(["admin", "superadmin"]),
   validateZodSchema({ body: createCategorySchema }),
-  createCategoryRoute
+  createCategoryRoute,
 );
 
 // PUT /categories/:id - Update category (admin/superadmin only)
 categoriesRouter.put(
   "/:id",
   auth(["admin", "superadmin"]),
-  validateZodSchema({ 
+  validateZodSchema({
     params: updateCategoryParamsSchema,
-    body: updateCategorySchema 
+    body: updateCategorySchema,
   }),
-  updateCategoryRoute
+  updateCategoryRoute,
 );
 
 // DELETE /categories/:id - Delete category (admin/superadmin only)
@@ -50,14 +50,14 @@ categoriesRouter.delete(
   "/:id",
   auth(["admin", "superadmin"]),
   validateZodSchema({ params: deleteCategoryParamsSchema }),
-  deleteCategoryRoute
+  deleteCategoryRoute,
 );
 
 // GET /categories/:id - Get single category details
 categoriesRouter.get(
   "/:id",
   validateZodSchema({ params: getCategoryDetailsParamsSchema }),
-  getSingleCategoryRoute
+  getSingleCategoryRoute,
 );
 
 // GET /categories/export - Get bulk category details for export (admin/superadmin only)
@@ -65,7 +65,7 @@ categoriesRouter.get(
   "/export",
   auth(["admin", "superadmin"]),
   validateZodSchema({ query: getBulkCategoriesQuerySchema }),
-  getBulkCategoriesRoute
+  getBulkCategoriesRoute,
 );
 
 // Export individual routes for potential individual use

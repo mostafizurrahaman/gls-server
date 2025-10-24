@@ -24,6 +24,7 @@ import { getContactDetails } from "./get-contact-details";
 import { getBulkContactsForExport } from "./get-bulk-contact-for-export";
 import { updateContactStatus } from "./update-contact-status";
 import { getContactsByStatus } from "./get-contact-by-status";
+import { deleteContact } from "./delete-contact";
 
 export const contactUsRouter = express.Router();
 
@@ -31,28 +32,28 @@ export const contactUsRouter = express.Router();
 contactUsRouter.post(
   "/create",
   validateZodSchema({ body: createContactUsSchema }),
-  createContact
+  createContact,
 );
 
 // GET /contact-us/get-all - Get all contact entries (paginated & filterable)
 contactUsRouter.get(
   "/get-all",
   validateZodSchema({ query: getAllContactUsQuerySchema }),
-  getAllContacts
+  getAllContacts,
 );
 
 // GET /contact-us/get-bulk-for-export - Get selected entries for export
 contactUsRouter.get(
   "/get-bulk-for-export",
   validateZodSchema({ query: getBulkContactForExportQuerySchema }),
-  getBulkContactsForExport
+  getBulkContactsForExport,
 );
 
 // GET /contact-us/:id - Get single contact details
 contactUsRouter.get(
   "/:id",
   validateZodSchema({ params: getContactDetailsParamsSchema }),
-  getContactDetails
+  getContactDetails,
 );
 
 // PUT /contact-us/:id/status - Update contact entry status (admin/superadmin only)
@@ -61,21 +62,24 @@ contactUsRouter.put(
   auth(["admin", "superadmin"]),
   validateZodSchema({
     params: updateContactStatusParamsSchema,
-    body: updateContactStatusSchema
+    body: updateContactStatusSchema,
   }),
-  updateContactStatus
+  updateContactStatus,
 );
 
 // GET /contact-us/status/:status - Get contacts by status
 contactUsRouter.get(
   "/status/:status",
-  validateZodSchema({ 
+  validateZodSchema({
     params: z.object({
-      status: z.enum(["READY", "PENDING", "APPROVED", "REJECTED"])
-    })
+      status: z.enum(["READY", "PENDING", "APPROVED", "REJECTED"]),
+    }),
   }),
-  getContactsByStatus
+  getContactsByStatus,
 );
+
+// DELETE /contact-us/:id - Delete contact inquiry (admin/superadmin only)
+contactUsRouter.delete("/:id", auth(["admin", "superadmin"]), deleteContact);
 
 // Export individual routes for potential individual use
 export {
@@ -85,4 +89,5 @@ export {
   getBulkContactsForExport,
   updateContactStatus,
   getContactsByStatus,
+  deleteContact,
 };

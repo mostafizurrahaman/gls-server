@@ -37,7 +37,7 @@ loginUserRoute.post(
     if (user.userStatus !== "active") {
       throw new AppError(
         httpStatus.UNAUTHORIZED,
-        "Your account is pending. Please contact support."
+        "Your account is pending. Please contact support.",
       );
     }
 
@@ -57,13 +57,13 @@ loginUserRoute.post(
     const accessToken = createToken(
       payload,
       env.ACCESS_TOKEN_SECRET,
-      env.ACCESS_TOKEN_EXPIRES_IN
+      env.ACCESS_TOKEN_EXPIRES_IN,
     );
 
     const refreshToken = createToken(
       payload,
       env.REFRESH_TOKEN_SECRET,
-      env.REFRESH_TOKEN_EXPIRES_IN
+      env.REFRESH_TOKEN_EXPIRES_IN,
     );
 
     // -------------------------------------------------------------------------
@@ -98,5 +98,5 @@ loginUserRoute.post(
         },
       },
     });
-  })
+  }),
 );

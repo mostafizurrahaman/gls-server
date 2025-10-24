@@ -18,7 +18,7 @@ app.use(
       "http://localhost:3002",
     ],
     credentials: true,
-  })
+  }),
 );
 app.use(express.urlencoded({ extended: true }));
 

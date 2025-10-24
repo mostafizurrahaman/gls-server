@@ -5,4 +5,6 @@ export const getContactDetailsParamsSchema = z.object({
   id: z.string().uuid("Invalid contact ID format"),
 });
 
-export type GetContactDetailsParamsType = z.infer<typeof getContactDetailsParamsSchema>;
+export type GetContactDetailsParamsType = z.infer<
+  typeof getContactDetailsParamsSchema
+>;

@@ -29,7 +29,7 @@ getAccessTokenRoute.post(
     } catch (error) {
       throw new AppError(
         httpStatus.UNAUTHORIZED,
-        "Invalid or expired refresh token"
+        "Invalid or expired refresh token",
       );
     }
 
@@ -52,7 +52,7 @@ getAccessTokenRoute.post(
     if (user.userStatus !== "active") {
       throw new AppError(
         httpStatus.UNAUTHORIZED,
-        "Your account is not active. Please contact support."
+        "Your account is not active. Please contact support.",
       );
     }
 
@@ -64,7 +64,7 @@ getAccessTokenRoute.post(
     const newAccessToken = createToken(
       payload,
       env.ACCESS_TOKEN_SECRET,
-      env.ACCESS_TOKEN_EXPIRES_IN
+      env.ACCESS_TOKEN_EXPIRES_IN,
     );
 
     // -------------------------------------------------------------------------
@@ -78,5 +78,5 @@ getAccessTokenRoute.post(
         accessToken: newAccessToken,
       },
     });
-  })
+  }),
 );

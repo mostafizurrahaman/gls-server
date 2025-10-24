@@ -32,15 +32,15 @@ getSingleCategoryRoute.get(
       include: {
         categoryAddons: {
           where: includeInactiveItems ? {} : { isActive: true },
-          orderBy: { sortOrder: "asc" },
+          orderBy: { createdAt: "asc" },
         },
         services: {
           where: includeInactiveItems ? {} : { isActive: true },
-          orderBy: { sortOrder: "asc" },
+          orderBy: { createdAt: "asc" },
           include: {
             serviceAddons: {
               where: includeInactiveItems ? {} : { isActive: true },
-              orderBy: { sortOrder: "asc" },
+              orderBy: { createdAt: "asc" },
             },
           },
         },
@@ -81,5 +81,5 @@ getSingleCategoryRoute.get(
       message: "Category retrieved successfully",
       data: category,
     });
-  })
+  }),
 );

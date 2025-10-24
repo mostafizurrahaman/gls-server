@@ -38,7 +38,7 @@ createSliderRoute.post(
     if (sliderCount >= MAX_SLIDERS) {
       throw new AppError(
         status.BAD_REQUEST,
-        `Maximum of ${MAX_SLIDERS} sliders allowed. Please delete some existing sliders before adding new ones.`
+        `Maximum of ${MAX_SLIDERS} sliders allowed. Please delete some existing sliders before adding new ones.`,
       );
     }
 
@@ -57,7 +57,7 @@ createSliderRoute.post(
         if (finalOrderNumber < 1) {
           throw new AppError(
             status.BAD_REQUEST,
-            "Order number must be greater than 0"
+            "Order number must be greater than 0",
           );
         }
 
@@ -125,7 +125,7 @@ createSliderRoute.post(
       message: "Slider created successfully",
       data: result,
     });
-  })
+  }),
 );
 
 export default createSliderRoute;

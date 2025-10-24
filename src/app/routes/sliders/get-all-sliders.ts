@@ -136,7 +136,7 @@ getAllSlidersRoute.get(
         total_items: totalItems,
       },
     });
-  })
+  }),
 );
 
 export default getAllSlidersRoute;

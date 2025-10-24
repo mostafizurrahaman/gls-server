@@ -36,7 +36,7 @@ bulkDeleteSlidersRoute.post(
       const missingIds = ids.filter((id: number) => !foundIds.includes(id));
       throw new AppError(
         status.NOT_FOUND,
-        `Sliders with IDs ${missingIds.join(", ")} not found`
+        `Sliders with IDs ${missingIds.join(", ")} not found`,
       );
     }
 
@@ -95,7 +95,7 @@ bulkDeleteSlidersRoute.post(
       message: `${ids.length} slider(s) deleted and order normalized successfully`,
       data: result,
     });
-  })
+  }),
 );
 
 export default bulkDeleteSlidersRoute;

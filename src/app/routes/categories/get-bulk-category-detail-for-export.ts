@@ -19,13 +19,8 @@ getBulkCategoriesRoute.get(
   catchAsync(async (req, res, next) => {
     const where: Record<string, unknown> = {};
 
-    const {
-      ids,
-      isActive,
-      isPremium,
-      isRepairingService,
-      isShowHome,
-    } = req.query as GetBulkCategoriesQueryType;
+    const { ids, isActive, isPremium, isRepairingService, isShowHome } =
+      req.query as GetBulkCategoriesQueryType;
 
     if (ids && ids.length > 0) {
       where.id = { in: ids };
@@ -49,19 +44,19 @@ getBulkCategoriesRoute.get(
 
     const categories = await db.category.findMany({
       where,
-      orderBy: { sortOrder: "asc" },
+      orderBy: { createdAt: "asc" },
       include: {
         categoryAddons: {
           where: { isActive: true },
-          orderBy: { sortOrder: "asc" },
+          orderBy: { createdAt: "asc" },
         },
         services: {
           where: { isActive: true },
-          orderBy: { sortOrder: "asc" },
+          orderBy: { createdAt: "asc" },
           include: {
             serviceAddons: {
               where: { isActive: true },
-              orderBy: { sortOrder: "asc" },
+              orderBy: { createdAt: "asc" },
             },
           },
         },
@@ -92,5 +87,5 @@ getBulkCategoriesRoute.get(
         exportedAt: new Date().toISOString(),
       },
     });
-  })
+  }),
 );

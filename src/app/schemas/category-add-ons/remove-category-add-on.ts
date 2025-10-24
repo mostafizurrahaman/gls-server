@@ -16,7 +16,7 @@ export const removeCategoryAddOnBodySchema = z
         z
           .string()
           .min(1, "Addon text cannot be empty")
-          .transform((val) => val.trim())
+          .transform((val) => val.trim()),
       )
       .min(1, "At least one addon text required")
       .optional(),

@@ -19,7 +19,7 @@ console.log("Cloudinary configuration loaded.");
  */
 export const deleteFromCloudinaryByPublicId = async (
   publicId: string,
-  resourceType: "image" | "video" | "raw" = "image"
+  resourceType: "image" | "video" | "raw" = "image",
 ) => {
   if (!publicId) {
     throw new Error("Public ID is required to delete an asset.");
@@ -46,7 +46,7 @@ export const deleteFromCloudinaryByPublicId = async (
     throw new Error(
       `Failed to delete asset from Cloudinary. Reason: ${
         (error as Error).message
-      }`
+      }`,
     );
   }
 };

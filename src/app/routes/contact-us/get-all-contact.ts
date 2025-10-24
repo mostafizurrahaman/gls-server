@@ -120,7 +120,7 @@ export const getAllContacts = catchAsync(
         total_pages: totalPages,
       },
     });
-  }
+  },
 );
 
 export default getAllContacts;

@@ -20,7 +20,7 @@ categoryAddOnsRouter.post(
     params: createCategoryAddOnParamsSchema,
     body: createCategoryAddOnBodySchema,
   }),
-  addCategoryAddonsRoute
+  addCategoryAddonsRoute,
 );
 
 // DELETE /category-addons/:id/addons - Remove category add-ons (admin/superadmin only)
@@ -31,7 +31,7 @@ categoryAddOnsRouter.delete(
     params: removeCategoryAddOnParamsSchema,
     body: removeCategoryAddOnBodySchema,
   }),
-  removeCategoryAddonsRoute
+  removeCategoryAddonsRoute,
 );
 
 // Export individual routes for potential individual use

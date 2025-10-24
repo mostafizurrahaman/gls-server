@@ -14,11 +14,15 @@ getMe.post(
   catchAsync(async (req, res, next) => {
     const user = req.user;
 
+    if (!user) {
+      throw new AppError(status.UNAUTHORIZED, "User not authenticated");
+    }
+
     // get this user information :
     const isUserExists = await db.user.findFirst({
       where: {
         email: user.email,
-        role: user.role,
+        role: user.role as any,
         userStatus: "active",
       },
     });
@@ -37,5 +41,5 @@ getMe.post(
         password: "",
       },
     });
-  })
+  }),
 );

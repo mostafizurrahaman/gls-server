@@ -73,7 +73,7 @@ getSlidersBatchRoute.get(
         data: error instanceof Error ? error.message : String(error),
       });
     }
-  })
+  }),
 );
 
 // Alternative POST implementation for larger ID sets
@@ -154,7 +154,7 @@ getSlidersBatchRoute.post(
         data: error instanceof Error ? error.message : String(error),
       });
     }
-  })
+  }),
 );
 
 export default getSlidersBatchRoute;

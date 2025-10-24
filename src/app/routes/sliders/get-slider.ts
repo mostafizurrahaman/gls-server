@@ -54,7 +54,7 @@ getSliderRoute.get(
       message: "Slider retrieved successfully",
       data: slider,
     });
-  })
+  }),
 );
 
 export default getSliderRoute;

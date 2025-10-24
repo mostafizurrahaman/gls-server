@@ -70,7 +70,7 @@ export const getContactsByStatus = catchAsync(
         available_statuses: ["READY", "PENDING", "APPROVED", "REJECTED"],
       },
     });
-  }
+  },
 );
 
 export default getContactsByStatus;

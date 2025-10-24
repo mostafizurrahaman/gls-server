@@ -16,21 +16,18 @@ servicesAddOnRouter.post(
   "/",
   auth(["admin", "superadmin"]),
   validateZodSchema({ body: addServiceAddonSchema }),
-  addServiceAddon
+  addServiceAddon,
 );
 
 // DELETE /services-addons/:id - Remove service add-on by ID (admin/superadmin only)
 servicesAddOnRouter.delete(
   "/:id",
   auth(["admin", "superadmin"]),
-  validateZodSchema({ 
-    params: removeServiceAddonParamsSchema 
+  validateZodSchema({
+    params: removeServiceAddonParamsSchema,
   }),
-  removeServiceAddon
+  removeServiceAddon,
 );
 
 // Export individual routes for potential individual use
-export {
-  addServiceAddon,
-  removeServiceAddon,
-};
+export { addServiceAddon, removeServiceAddon };

@@ -18,7 +18,10 @@ createUserRoute.post(
     });
 
     if (isUserExists) {
-      throw new AppError(httpStatus.CONFLICT, "User already exist with this email!");
+      throw new AppError(
+        httpStatus.CONFLICT,
+        "User already exist with this email!",
+      );
     }
 
     // convert password to hash :
@@ -49,5 +52,5 @@ createUserRoute.post(
       message: "User created successfully",
       data: user,
     });
-  })
+  }),
 );

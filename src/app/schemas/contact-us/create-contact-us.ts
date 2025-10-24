@@ -34,13 +34,9 @@ export const createContactUsSchema = z.object({
     .refine((val) => val !== "", {
       message: "Service selection is required",
     }),
-  status: z
-    .enum(["PENDING", "APPROVED", "REJECTED"])
-    .default("PENDING"),
+  status: z.enum(["PENDING", "APPROVED", "REJECTED"]).default("PENDING"),
   images: z
-    .array(
-      z.string().url("Invalid image URL format")
-    )
+    .array(z.string().url("Invalid image URL format"))
     .max(5, "Maximum 5 images allowed")
     .optional()
     .default([]),
