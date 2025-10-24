@@ -49,6 +49,9 @@ model Image {
   AboutBlock AboutBlock[] @relation("AboutBlockImage")
   CompanyStory CompanyStory[] @relation("CompanyStoryLeftImage")
   AboutPage AboutPage[] @relation("AboutPageBanner")
+  globalSettingsLogo GlobalSettings[] @relation("GlobalSettingsLogo")
+  globalSettingsFavicon GlobalSettings[] @relation("GlobalSettingsFavicon")
+  globalSettingsMeta GlobalSettings[] @relation("GlobalSettingsMeta")
 }
 
 // User model
@@ -334,4 +337,34 @@ model AboutBlock {
   aboutPageMission AboutPage[] @relation("AboutPageMission")
 
   @@map("about_blocks")
+}
+
+// Global Settings (singleton model for site-wide configuration)
+model GlobalSettings {
+  id                           Int      @id @default(1)
+  siteTitle                    String   @db.VarChar(255) @map("site_title")
+  siteDescription              String?  @db.Text @map("site_description")
+  logoImageId                  String?  @map("logo_image_id")
+  faviconImageId               String?  @map("favicon_image_id")
+  metaImageId                  String?  @map("meta_image_id")
+  contactEmail                 String   @db.VarChar(255) @map("contact_email")
+  contactPhone                 String   @db.VarChar(50) @map("contact_phone")
+  contactWhatsApp              String?  @db.VarChar(50) @map("contact_whatsapp")
+  officeAddress                String   @db.Text @map("office_address")
+  googleMapEmbedCode           String?  @db.Text @map("google_map_embed_code")
+  socialMediaLinks             Json?    @map("social_media_links")
+  businessHours                Json?    @map("business_hours")
+  seoMetaTitle                 String?  @db.VarChar(255) @map("seo_meta_title")
+  seoMetaDescription           String?  @db.Text @map("seo_meta_description")
+  seoKeywords                  String?  @db.Text @map("seo_keywords")
+  isActive                     Boolean  @default(true) @map("is_active")
+  createdAt                    DateTime @default(now()) @map("created_at")
+  updatedAt                    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  logoImage    Image? @relation("GlobalSettingsLogo", fields: [logoImageId], references: [id], onDelete: SetNull)
+  faviconImage Image? @relation("GlobalSettingsFavicon", fields: [faviconImageId], references: [id], onDelete: SetNull)
+  metaImage    Image? @relation("GlobalSettingsMeta", fields: [metaImageId], references: [id], onDelete: SetNull)
+
+  @@map("global_settings")
 }
