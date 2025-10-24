@@ -29,6 +29,7 @@ export const deleteFromCloudinaryByPublicId = async (
     // The uploader.destroy method handles deleting images, videos, or raw files.
     const result = await cloudinary.uploader.destroy(publicId, {
       resource_type: resourceType,
+      invalidate: true,
     });
 
     // Cloudinary's destroy method returns { result: 'ok' } on success

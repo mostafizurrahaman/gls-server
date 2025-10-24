@@ -44,6 +44,11 @@ model Image {
   serviceImages       Service[] @relation("ServiceImages")
 
   @@map("images")
+  Testimonial Testimonial[]
+  Gallery Gallery[]
+  AboutBlock AboutBlock[] @relation("AboutBlockImage")
+  CompanyStory CompanyStory[] @relation("CompanyStoryLeftImage")
+  AboutPage AboutPage[] @relation("AboutPageBanner")
 }
 
 // User model
@@ -131,6 +136,7 @@ model Category {
   @@index([detailsImageId], map: "categories_details_image_id_idx")
   @@map("parent_categories")
   HeroSlider HeroSlider[]
+  Gallery Gallery[]
 }
 
 // Individual Services (purchasable items within categories)
@@ -226,4 +232,106 @@ model ContactUs {
   @@index([serviceId])
   @@index([status])
   @@map("contact_us")
+}
+
+
+// Testimonial model with star rating
+model Testimonial {
+  id        String   @id @default(uuid())
+  name      String   @db.VarChar(255)
+  message   String   @db.Text
+  rating    Int      @default(5) // Added star rating, validated 1-5 in backend
+  position  String?  @db.VarChar(255)
+  company   String?  @db.VarChar(255)
+  imageId   String?  @map("image_id")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  image     Image? @relation(fields: [imageId], references: [id], onDelete: SetNull)
+
+  @@index([isActive])
+  @@map("testimonials")
+}
+
+
+model Gallery {
+  id          String   @id @default(uuid())
+  categoryId  String?  @db.Uuid
+  imageId     String   @db.Uuid
+  caption     String?  @db.VarChar(255)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  // Relations
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  image       Image @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+  @@map("gallery")
+}
+
+// Enum for About section blocks
+enum AboutBlockType {
+  VISION
+  MISSION
+}
+
+// About page (single configuration)
+model AboutPage {
+  id             Int      @id @default(1)
+  introTitle     String?  @db.VarChar(255) @map("intro_title")
+  introSubtitle  String?  @db.Text         @map("intro_subtitle")
+  bannerImageId  String?  @map("banner_image_id")    // About page banner
+  heroText       String?  @db.Text         @map("hero_text")
+  isActive       Boolean  @default(true)   @map("is_active")
+  createdAt      DateTime @default(now())  @map("created_at")
+  updatedAt      DateTime @updatedAt       @map("updated_at")
+
+  // Relations
+  bannerImage    Image?        @relation("AboutPageBanner", fields: [bannerImageId], references: [id], onDelete: SetNull)
+  companyStory   CompanyStory? @relation("AboutPageStory")
+  visionBlock    AboutBlock?   @relation("AboutPageVision", fields: [visionBlockId], references: [id])
+  missionBlock   AboutBlock?   @relation("AboutPageMission", fields: [missionBlockId], references: [id])
+
+  visionBlockId  String?       @map("vision_block_id")
+  missionBlockId String?       @map("mission_block_id")
+
+  @@map("about_page")
+}
+
+// Company story (single)
+model CompanyStory {
+  id           String   @id @default(uuid())
+  aboutPageId  Int      @unique @map("about_page_id") // one-to-one with AboutPage
+  title        String?  @db.VarChar(255)
+  content      String   @db.Text
+  leftImageId  String?  @map("left_image_id")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  aboutPage    AboutPage @relation("AboutPageStory", fields: [aboutPageId], references: [id], onDelete: Cascade)
+  leftImage    Image?    @relation("CompanyStoryLeftImage", fields: [leftImageId], references: [id], onDelete: SetNull)
+
+  @@map("company_story")
+}
+
+// About blocks (Vision & Mission)
+model AboutBlock {
+  id           String         @id @default(uuid())
+  type         AboutBlockType @unique @map("type") // only one for each type
+  title        String         @db.VarChar(255)
+  content      String         @db.Text
+  imageId      String?        @map("image_id")
+  isActive     Boolean        @default(true) @map("is_active")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  image        Image?    @relation("AboutBlockImage", fields: [imageId], references: [id], onDelete: SetNull)
+  aboutPageVision  AboutPage[] @relation("AboutPageVision")
+  aboutPageMission AboutPage[] @relation("AboutPageMission")
+
+  @@map("about_blocks")
 }
