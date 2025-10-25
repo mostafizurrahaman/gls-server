@@ -11,22 +11,22 @@ import { auth } from "../../middlewares/auth";
 
 export const servicesAddOnRouter = express.Router();
 
-// POST /services-addons - Add service add-on (admin/superadmin only)
+// POST /services/addons - Add service add-on (admin/superadmin only)
 servicesAddOnRouter.post(
   "/",
   auth(["admin", "superadmin"]),
   validateZodSchema({ body: addServiceAddonSchema }),
-  addServiceAddon,
+  addServiceAddon
 );
 
-// DELETE /services-addons/:id - Remove service add-on by ID (admin/superadmin only)
+// DELETE /services/addons/:id - Remove service add-on by ID (admin/superadmin only)
 servicesAddOnRouter.delete(
   "/:id",
   auth(["admin", "superadmin"]),
   validateZodSchema({
     params: removeServiceAddonParamsSchema,
   }),
-  removeServiceAddon,
+  removeServiceAddon
 );
 
 // Export individual routes for potential individual use

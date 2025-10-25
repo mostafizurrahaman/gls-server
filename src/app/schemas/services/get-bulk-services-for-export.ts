@@ -3,7 +3,12 @@ import { z } from "zod";
 
 export const getBulkServicesQuerySchema = z
   .object({
-    ids: z.array(z.string().uuid("Invalid service ID format")).optional(),
+    ids: z.string({ error: "Service IDs are required" }).transform((val) =>
+      val
+        .split(",")
+        .map((id) => id.trim())
+        .filter(Boolean)
+    ),
     categoryId: z.string().uuid("Invalid category ID format").optional(),
     isActive: z
       .string()

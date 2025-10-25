@@ -19,11 +19,19 @@ import { auth } from "../../middlewares/auth";
 
 export const servicesRouter = express.Router();
 
+// GET /services/bulk/export - Get bulk services for export (admin/superadmin only)
+servicesRouter.get(
+  "/bulk/export",
+  auth(["admin", "superadmin"]),
+  validateZodSchema({ query: getBulkServicesQuerySchema }),
+  getBulkServicesForExport
+);
+
 // GET /services - Get all services (public access)
 servicesRouter.get(
   "/",
   validateZodSchema({ query: getAllServicesQuerySchema }),
-  getAllServices,
+  getAllServices
 );
 
 // POST /services - Create service (admin/superadmin only)
@@ -31,7 +39,7 @@ servicesRouter.post(
   "/",
   auth(["admin", "superadmin"]),
   validateZodSchema({ body: createServiceSchema }),
-  createServices,
+  createServices
 );
 
 // PUT /services/:id - Update service (admin/superadmin only)
@@ -42,7 +50,7 @@ servicesRouter.put(
     params: updateServiceParamsSchema,
     body: updateServiceSchema,
   }),
-  updateServices,
+  updateServices
 );
 
 // DELETE /services/:id - Delete service (admin/superadmin only)
@@ -50,22 +58,14 @@ servicesRouter.delete(
   "/:id",
   auth(["admin", "superadmin"]),
   validateZodSchema({ params: deleteServiceParamsSchema }),
-  deleteServices,
+  deleteServices
 );
 
 // GET /services/:id - Get single service details
 servicesRouter.get(
   "/:id",
   validateZodSchema({ params: getServiceDetailsParamsSchema }),
-  getServiceDetails,
-);
-
-// GET /services/export - Get bulk services for export (admin/superadmin only)
-servicesRouter.get(
-  "/export",
-  auth(["admin", "superadmin"]),
-  validateZodSchema({ query: getBulkServicesQuerySchema }),
-  getBulkServicesForExport,
+  getServiceDetails
 );
 
 // Export individual routes for potential individual use

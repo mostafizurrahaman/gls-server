@@ -104,7 +104,7 @@ export const getBulkServicesForExport = catchAsync(
       data: services,
       summary,
     });
-  },
+  }
 );
 
 export default getBulkServicesForExport;
