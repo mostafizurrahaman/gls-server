@@ -24,14 +24,18 @@ export const createCategorySchema = z.object({
     .int("Sort order must be integer")
     .min(0, "Sort order must be 0 or greater")
     .optional(),
-  userId: z.string().uuid("Invalid user ID format").optional().nullable(),
+  userId: z
+    .string({
+      error: "Invalid user ID format",
+    })
+    .optional(),
   addons: z
     .array(
       z
         .string()
         .min(1, "Addon text cannot be empty")
         .max(255, "Addon text too long")
-        .transform((val) => val.trim()),
+        .transform((val) => val.trim())
     )
     .optional()
     .default([]),

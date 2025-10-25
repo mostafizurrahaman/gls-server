@@ -25,6 +25,8 @@ getAllCategoriesRoute.get(
       isShowHome,
       search,
       userId,
+      from_date,
+      to_date,
     } = query;
 
     console.log({ query });
@@ -59,6 +61,17 @@ getAllCategoriesRoute.get(
         { tagline: { contains: search, mode: "insensitive" } },
         { description: { contains: search, mode: "insensitive" } },
       ];
+    }
+
+    // Date filtering
+    if (from_date || to_date) {
+      where.createdAt = {};
+      if (from_date) {
+        where.createdAt.gte = new Date(from_date);
+      }
+      if (to_date) {
+        where.createdAt.lte = new Date(to_date);
+      }
     }
 
     const totalCount = await db.category.count({ where });

@@ -17,7 +17,11 @@ export const updateCategorySchema = z.object({
   isShowHome: z.boolean().optional(),
   isActive: z.boolean().optional(),
   sortOrder: z.number().int().optional(),
-  userId: z.string().uuid("Invalid user ID format").optional(),
+  userId: z
+    .string({
+      error: "Invalid user ID format",
+    })
+    .optional(),
   addons: z.array(z.string().min(1, "Addon text cannot be empty")).optional(),
 });
 
