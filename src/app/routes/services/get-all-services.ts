@@ -9,6 +9,10 @@ import { catchAsync, sendApiResponse } from "../../utils";
  */
 export const getAllServices = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
+    // Use validated query data if available, otherwise fall back to raw query
+    const query =
+      (req as any).validatedQuery ||
+      (req.query as Record<string, string | number | boolean>);
     const {
       page = 1,
       limit = 10,
@@ -18,7 +22,7 @@ export const getAllServices = catchAsync(
       isActive,
       isPremium,
       search,
-    } = req.query as Record<string, string | number | boolean>;
+    } = query;
 
     const pageNum = Number(page);
     const limitNum = Math.min(Number(limit), 100); // Cap at 100 for performance
@@ -111,7 +115,7 @@ export const getAllServices = catchAsync(
         total_pages: totalPages,
       },
     });
-  },
+  }
 );
 
 export default getAllServices;

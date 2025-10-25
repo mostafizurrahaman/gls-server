@@ -19,7 +19,10 @@ getAllUsersRoute.get(
   auth(["superadmin"]), // Only superadmin can view all users
   validateZodSchema({ query: getAllUsersQuerySchema }),
   catchAsync(async (req, res, next) => {
-    const queryData = req.query as unknown as GetAllUsersQueryType;
+    // Use validated query data if available, otherwise fall back to raw query
+    const queryData =
+      (req as any).validatedQuery ||
+      (req.query as unknown as GetAllUsersQueryType);
 
     // Build where conditions for filtering
     const whereConditions: any = {};
@@ -87,5 +90,5 @@ getAllUsersRoute.get(
         },
       },
     });
-  }),
+  })
 );

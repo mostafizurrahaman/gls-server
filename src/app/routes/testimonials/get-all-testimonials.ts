@@ -18,7 +18,10 @@ getAllTestimonialsRoute.get(
   "/",
   validateZodSchema({ query: getAllTestimonialsQuerySchema }),
   catchAsync(async (req, res, next) => {
-    const queryData = req.query as unknown as GetAllTestimonialsQueryType;
+    // Use validated query data if available, otherwise fall back to raw query
+    const queryData =
+      (req as any).validatedQuery ||
+      (req.query as unknown as GetAllTestimonialsQueryType);
 
     // Build where conditions for filtering
     const whereConditions: any = {};
@@ -92,5 +95,5 @@ getAllTestimonialsRoute.get(
         },
       },
     });
-  }),
+  })
 );

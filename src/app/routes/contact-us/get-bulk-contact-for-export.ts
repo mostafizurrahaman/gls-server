@@ -13,7 +13,10 @@ import type {
  */
 export const getBulkContactsForExport = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const query = req.query as unknown as GetBulkContactForExportQueryType;
+    // Use validated query data if available, otherwise fall back to raw query
+    const query =
+      (req as any).validatedQuery ||
+      (req.query as unknown as GetBulkContactForExportQueryType);
     const {
       ids,
       parentCategoryId,
@@ -81,7 +84,7 @@ export const getBulkContactsForExport = catchAsync(
         total_available: totalCount,
       },
     });
-  },
+  }
 );
 
 export default getBulkContactsForExport;

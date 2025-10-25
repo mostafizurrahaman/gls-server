@@ -10,7 +10,10 @@ import type { GetAllContactUsQueryType } from "../../schemas/contact-us";
  */
 export const getAllContacts = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    const query = req.query as unknown as GetAllContactUsQueryType;
+    // Use validated query data if available, otherwise fall back to raw query
+    const query =
+      (req as any).validatedQuery ||
+      (req.query as unknown as GetAllContactUsQueryType);
     const {
       page = 1,
       limit = 10,
@@ -120,7 +123,7 @@ export const getAllContacts = catchAsync(
         total_pages: totalPages,
       },
     });
-  },
+  }
 );
 
 export default getAllContacts;

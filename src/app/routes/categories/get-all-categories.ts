@@ -10,7 +10,10 @@ export const getAllCategoriesRoute = express.Router();
 getAllCategoriesRoute.get(
   "/",
   catchAsync(async (req, res, next) => {
-    const query = req.query as unknown as GetAllCategoriesQueryType;
+    // Use validated query data if available, otherwise fall back to raw query
+    const query =
+      (req as any).validatedQuery ||
+      (req.query as unknown as GetAllCategoriesQueryType);
     const {
       page,
       limit,
@@ -23,6 +26,8 @@ getAllCategoriesRoute.get(
       search,
       userId,
     } = query;
+
+    console.log({ query });
 
     const skip = (page - 1) * limit;
 
@@ -137,5 +142,5 @@ getAllCategoriesRoute.get(
         total_pages: totalPages,
       },
     });
-  }),
+  })
 );

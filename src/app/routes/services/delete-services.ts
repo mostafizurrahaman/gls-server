@@ -14,45 +14,40 @@ export const deleteServices = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const { id } = req.params;
 
+    // Check if service exists with image relation
+    const existingService = await db.service.findUnique({
+      where: { id },
+      include: {
+        image: true,
+        serviceAddons: true,
+      },
+    });
+
+    if (!existingService) {
+      throw new AppError(httpStatus.NOT_FOUND, "Service not found");
+    }
+
+    // Delete from Cloudinary first (external service call)
+    let cloudinaryDeletionResult = null;
+
+    if (existingService.image) {
+      try {
+        cloudinaryDeletionResult = await deleteFromCloudinaryByPublicId(
+          existingService.image.publicId,
+          "image",
+        );
+        console.log(
+          `Successfully deleted service image: ${existingService.image.publicId}`,
+        );
+      } catch (cloudinaryError) {
+        // Log the error but continue with DB deletion for cleanup
+        console.error(`Failed to delete Cloudinary image: ${cloudinaryError instanceof Error ? cloudinaryError.message : "Unknown error"}`);
+        // Don't throw error here - we still want to clean up the database
+      }
+    }
+
     const result = await db.$transaction(
       async (tx) => {
-        // Check if service exists with image relation
-        const existingService = await tx.service.findUnique({
-          where: { id },
-          include: {
-            image: true,
-            serviceAddons: true,
-          },
-        });
-
-        if (!existingService) {
-          throw new AppError(httpStatus.NOT_FOUND, "Service not found");
-        }
-
-        let cloudinaryDeletionResult = null;
-
-        // Step 1: Delete from Cloudinary if image exists
-        if (existingService.image) {
-          try {
-            cloudinaryDeletionResult = await deleteFromCloudinaryByPublicId(
-              existingService.image.publicId,
-              "image",
-            );
-            console.log(
-              `Successfully deleted service image: ${existingService.image.publicId}`,
-            );
-          } catch (cloudinaryError) {
-            // If Cloudinary deletion fails, fail the entire transaction
-            throw new AppError(
-              httpStatus.INTERNAL_SERVER_ERROR,
-              `Failed to delete image from Cloudinary: ${
-                cloudinaryError instanceof Error
-                  ? cloudinaryError.message
-                  : "Unknown error"
-              }`,
-            );
-          }
-        }
 
         // Step 2: Delete the service (cascade will handle serviceAddons and Image relations)
         await tx.service.delete({

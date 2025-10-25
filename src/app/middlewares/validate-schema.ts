@@ -12,10 +12,11 @@ const validateAndAssign = (
   schema: ZodSchema | undefined,
   data: unknown,
   fieldName: string,
-  req: Request,
+  req: Request
 ): ZodError | null => {
   if (!schema) return null;
 
+  console.log({ data });
   const result = schema.safeParse(data);
   if (!result.success) {
     return result.error;
@@ -27,7 +28,8 @@ const validateAndAssign = (
   } else if (fieldName === "params") {
     (req as any).params = result.data;
   } else if (fieldName === "query") {
-    (req as any).query = result.data;
+    // Store validated query data in a custom property since req.query is read-only
+    (req as any).validatedQuery = result.data;
   }
 
   return null;
@@ -42,13 +44,13 @@ export const validateZodSchema = (schemas: SchemaTargets): RequestHandler => {
         schemas.params,
         req.params,
         "params",
-        req,
+        req
       );
       const queryError = validateAndAssign(
         schemas.query,
         req.query,
         "query",
-        req,
+        req
       );
 
       // Return the first error if any
