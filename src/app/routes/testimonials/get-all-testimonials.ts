@@ -67,10 +67,13 @@ getAllTestimonialsRoute.get(
           select: {
             id: true,
             url: true,
+            publicId: true,
+            folder: true,
             altText: true,
             width: true,
             height: true,
             format: true,
+            size: true,
           },
         },
       },
@@ -83,16 +86,12 @@ getAllTestimonialsRoute.get(
       status: httpStatus.OK,
       success: true,
       message: "Testimonials retrieved successfully",
-      data: {
-        testimonials,
-        pagination: {
-          currentPage: queryData.page,
-          totalPages,
-          totalTestimonials,
-          limit: queryData.limit,
-          hasNext: queryData.page < totalPages,
-          hasPrev: queryData.page > 1,
-        },
+      data: testimonials,
+      pagination: {
+        limit: queryData.limit,
+        page: queryData.page,
+        total_pages: totalPages,
+        total_items: totalTestimonials,
       },
     });
   })

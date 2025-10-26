@@ -4,9 +4,20 @@ import { createTestimonialRoute } from "./create-testimonial";
 import { updateTestimonialRoute } from "./update-testimonial";
 import { deleteTestimonialRoute } from "./delete-testimonial";
 import { getTestimonialDetailsRoute } from "./get-testimonial-details";
+import { getBulkTestimonialsForExport } from "./get-testimonial-for-bulk-export";
 import { auth } from "../../middlewares/auth";
+import { validateZodSchema } from "../../middlewares";
+import { getBulkTestimonialsQuerySchema } from "../../schemas/testimonials";
 
 export const testimonialsRouter = express.Router();
+
+// GET /testimonials/bulk/export - Get bulk testimonials for export (admin/superadmin only)
+testimonialsRouter.get(
+  "/bulk/export",
+  auth(["admin", "superadmin"]),
+  validateZodSchema({ query: getBulkTestimonialsQuerySchema }),
+  getBulkTestimonialsForExport
+);
 
 // GET /testimonials - Get all testimonials (public access)
 testimonialsRouter.get("/", getAllTestimonialsRoute);
@@ -30,4 +41,5 @@ export {
   updateTestimonialRoute,
   deleteTestimonialRoute,
   getTestimonialDetailsRoute,
+  getBulkTestimonialsForExport,
 };

@@ -57,7 +57,20 @@ createTestimonialRoute.post(
           isActive: testData.isActive,
         },
         include: {
-          image: true,
+          image: {
+            select: {
+              id: true,
+              url: true,
+              publicId: true,
+              folder: true,
+              altText: true,
+              width: true,
+              height: true,
+              format: true,
+              size: true,
+              createdAt: true,
+            },
+          },
         },
       });
 
@@ -70,7 +83,7 @@ createTestimonialRoute.post(
       message: "Testimonial created successfully",
       data: result,
     });
-  }),
+  })
 );
 
 export default createTestimonialRoute;

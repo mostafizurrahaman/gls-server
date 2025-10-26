@@ -28,6 +28,7 @@ getTestimonialDetailsRoute.get(
             id: true,
             url: true,
             publicId: true,
+            folder: true,
             altText: true,
             width: true,
             height: true,
@@ -54,5 +55,5 @@ getTestimonialDetailsRoute.get(
       message: "Testimonial details retrieved successfully",
       data: testimonial,
     });
-  }),
+  })
 );

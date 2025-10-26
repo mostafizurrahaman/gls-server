@@ -262,7 +262,7 @@ model Testimonial {
 model Gallery {
   id          String   @id @default(uuid())
   categoryId  String?  @db.Uuid
-  imageId     String   @db.Uuid
+  imageId     String   
   caption     String?  @db.VarChar(255)
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
