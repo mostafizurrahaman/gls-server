@@ -18,7 +18,6 @@ getAllGalleryRoute.get(
       limit = "10",
       category,
       search,
-      isActive = "true",
     } = req.query as Record<string, string>;
 
     const pageNum = parseInt(page, 10);
@@ -31,7 +30,7 @@ getAllGalleryRoute.get(
     if (isNaN(limitNum) || limitNum < 1 || limitNum > 100) {
       throw new AppError(
         httpStatus.BAD_REQUEST,
-        "Invalid limit (must be 1-100)",
+        "Invalid limit (must be 1-100)"
       );
     }
 
@@ -39,10 +38,6 @@ getAllGalleryRoute.get(
 
     // Build where clause
     const where: any = {};
-
-    if (isActive !== undefined && isActive !== null) {
-      where.isActive = isActive === "true";
-    }
 
     if (category && category !== "all") {
       where.categoryId = category;
@@ -89,20 +84,16 @@ getAllGalleryRoute.get(
     return sendApiResponse(res, {
       status: httpStatus.OK,
       success: true,
-      data: {
-        gallery,
-        pagination: {
-          currentPage: pageNum,
-          totalPages,
-          totalCount,
-          limit: limitNum,
-          hasNext: pageNum < totalPages,
-          hasPrev: pageNum > 1,
-        },
+      data: gallery,
+      pagination: {
+        page: pageNum,
+        limit: limitNum,
+        total_pages: totalPages,
+        total_items: totalCount,
       },
       message: "Gallery items retrieved successfully",
     });
-  }),
+  })
 );
 
 // Export the handler function for use in the router
