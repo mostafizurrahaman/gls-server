@@ -51,6 +51,26 @@ export const getAllServices = catchAsync(
       ];
     }
 
+    // Valid sort fields for Service model
+    const validSortFields = [
+      "id",
+      "parentCategoryId",
+      "name",
+      "tagline",
+      "description",
+      "price",
+      "isPremium",
+      "isActive",
+      "createdAt",
+      "updatedAt",
+      "imageId",
+    ];
+
+    // Validate and sanitize sortBy
+    const safeSortBy = validSortFields.includes(sortBy as string)
+      ? (sortBy as string)
+      : "createdAt";
+
     // Get total count for pagination
     const totalCount = await db.service.count({ where });
 
@@ -60,7 +80,7 @@ export const getAllServices = catchAsync(
       skip,
       take: limitNum,
       orderBy: {
-        [sortBy as string]: sortOrder as "asc" | "desc",
+        [safeSortBy]: sortOrder as "asc" | "desc",
       },
       include: {
         parentCategory: {

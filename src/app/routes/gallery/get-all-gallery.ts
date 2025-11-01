@@ -16,7 +16,7 @@ getAllGalleryRoute.get(
     const {
       page = "1",
       limit = "10",
-      category,
+      galleryCategory,
       search,
     } = req.query as Record<string, string>;
 
@@ -39,8 +39,8 @@ getAllGalleryRoute.get(
     // Build where clause
     const where: any = {};
 
-    if (category && category !== "all") {
-      where.categoryId = category;
+    if (galleryCategory && galleryCategory !== "all") {
+      where.galleryCategory = galleryCategory;
     }
 
     if (search) {
@@ -66,12 +66,6 @@ getAllGalleryRoute.get(
               width: true,
               height: true,
               format: true,
-            },
-          },
-          category: {
-            select: {
-              id: true,
-              name: true,
             },
           },
         },

@@ -23,25 +23,6 @@ createGalleryRoute.post(
   catchAsync(async (req, res, next) => {
     const galleryData = req.body as CreateGalleryType;
 
-    // Validate category if provided
-    if (galleryData.categoryId) {
-      const category = await db.category.findUnique({
-        where: { id: galleryData.categoryId },
-        select: { id: true, name: true, isActive: true },
-      });
-
-      if (!category) {
-        throw new AppError(httpStatus.NOT_FOUND, "Category not found");
-      }
-
-      if (!category.isActive) {
-        throw new AppError(
-          httpStatus.BAD_REQUEST,
-          "Cannot assign gallery to inactive category",
-        );
-      }
-    }
-
     // Handle atomic gallery creation with image
     const result = await db.$transaction(async (tx) => {
       // Create image record first
@@ -63,7 +44,7 @@ createGalleryRoute.post(
       const gallery = await tx.gallery.create({
         data: {
           imageId: imageRecord.id,
-          categoryId: galleryData.categoryId,
+          galleryCategory: galleryData.galleryCategory,
           caption: galleryData.caption,
           isActive: galleryData.isActive,
         },
@@ -79,12 +60,6 @@ createGalleryRoute.post(
               format: true,
             },
           },
-          category: {
-            select: {
-              id: true,
-              name: true,
-            },
-          },
         },
       });
 
@@ -97,7 +72,7 @@ createGalleryRoute.post(
       message: "Gallery entry created successfully",
       data: result,
     });
-  }),
+  })
 );
 
 export default createGalleryRoute;

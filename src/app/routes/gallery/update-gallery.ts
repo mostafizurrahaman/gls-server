@@ -22,7 +22,7 @@ updateGalleryRoute.put(
   }),
   catchAsync(async (req, res, next) => {
     const { id } = req.params;
-    const { caption, categoryId, isActive } = req.body;
+    const { caption, galleryCategory, isActive } = req.body;
 
     if (!id) {
       throw new AppError(httpStatus.BAD_REQUEST, "Gallery item ID is required");
@@ -37,22 +37,11 @@ updateGalleryRoute.put(
       throw new AppError(httpStatus.NOT_FOUND, "Gallery item not found");
     }
 
-    // Validate category if provided
-    if (categoryId) {
-      const categoryExists = await db.category.findUnique({
-        where: { id: categoryId },
-      });
-
-      if (!categoryExists) {
-        throw new AppError(httpStatus.NOT_FOUND, "Category not found");
-      }
-    }
-
     const updatedItem = await db.gallery.update({
       where: { id },
       data: {
         caption,
-        categoryId,
+        galleryCategory,
         isActive,
       },
       include: {
@@ -67,12 +56,6 @@ updateGalleryRoute.put(
             format: true,
           },
         },
-        category: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
       },
     });
 
@@ -82,7 +65,7 @@ updateGalleryRoute.put(
       data: { gallery: updatedItem },
       message: "Gallery item updated successfully",
     });
-  }),
+  })
 );
 
 // Export the handler function for use in the router

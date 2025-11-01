@@ -139,7 +139,6 @@ model Category {
   @@index([detailsImageId], map: "categories_details_image_id_idx")
   @@map("parent_categories")
   HeroSlider HeroSlider[]
-  Gallery Gallery[]
 }
 
 // Individual Services (purchasable items within categories)
@@ -259,19 +258,27 @@ model Testimonial {
 }
 
 
+// Gallery Category enum
+enum GalleryCategory {
+  SHOWER_ENCLOSURES
+  GLASS_DOORS
+  RAILINGS
+  WINDOWS
+  UPVC
+}
+
 model Gallery {
-  id          String   @id @default(uuid())
-  categoryId  String?  @db.Uuid
-  imageId     String   
-  caption     String?  @db.VarChar(255)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
+  id             String         @id @default(uuid())
+  galleryCategory GalleryCategory?
+  imageId        String
+  caption        String?        @db.VarChar(255)
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
 
   // Relations
-  category    Category? @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  image       Image @relation(fields: [imageId], references: [id], onDelete: Cascade)
+  image          Image          @relation(fields: [imageId], references: [id], onDelete: Cascade)
 
-  @@index([categoryId])
+  @@index([galleryCategory])
   @@map("gallery")
 }
 

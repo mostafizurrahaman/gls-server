@@ -32,13 +32,6 @@ getGalleryDetailsRoute.get(
             format: true,
           },
         },
-        category: {
-          select: {
-            id: true,
-            name: true,
-            tagline: true,
-          },
-        },
       },
     });
 
@@ -52,7 +45,7 @@ getGalleryDetailsRoute.get(
       data: { gallery: galleryItem },
       message: "Gallery item details retrieved successfully",
     });
-  }),
+  })
 );
 
 // Export the handler function for use in the router

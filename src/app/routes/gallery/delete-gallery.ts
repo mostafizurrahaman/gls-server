@@ -29,7 +29,6 @@ deleteGalleryRoute.delete(
       where: { id },
       include: {
         image: true,
-        category: true,
       },
     });
 
@@ -43,14 +42,16 @@ deleteGalleryRoute.delete(
       try {
         cloudinaryDeletionResult = await deleteFromCloudinaryByPublicId(
           existingGallery.image.publicId,
-          "image",
+          "image"
         );
         console.log(
-          `Successfully deleted gallery image: ${existingGallery.image.publicId}`,
+          `Successfully deleted gallery image: ${existingGallery.image.publicId}`
         );
       } catch (cloudinaryError) {
         // Log the error but continue with DB deletion for cleanup
-        console.error(`Failed to delete Cloudinary image: ${cloudinaryError instanceof Error ? cloudinaryError.message : "Unknown error"}`);
+        console.error(
+          `Failed to delete Cloudinary image: ${cloudinaryError instanceof Error ? cloudinaryError.message : "Unknown error"}`
+        );
         // Don't throw error here - we still want to clean up the database
       }
     }
@@ -65,7 +66,7 @@ deleteGalleryRoute.delete(
       return {
         id,
         caption: existingGallery.caption,
-        categoryName: existingGallery.category?.name,
+        galleryCategory: existingGallery.galleryCategory,
         deletedImageId: existingGallery.image?.id,
         cloudinaryDeletion: cloudinaryDeletionResult,
       };
@@ -77,7 +78,7 @@ deleteGalleryRoute.delete(
       message: "Gallery entry deleted atomically with Cloudinary cleanup",
       data: result,
     });
-  }),
+  })
 );
 
 export default deleteGalleryRoute;
