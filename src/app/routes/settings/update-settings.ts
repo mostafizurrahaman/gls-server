@@ -21,41 +21,87 @@ updateSettingsRoute.put(
   catchAsync(async (req, res, next) => {
     const updateData = req.body;
 
-    // Handle atomic settings update with optional image replacements
-    const result = await db.$transaction(async (tx) => {
-      // Get existing settings
-      const existingSettings = await db.globalSettings.findUnique({
-        where: { id: 1 },
-        include: {
-          logoImage: true,
-          faviconImage: true,
-          metaImage: true,
-        },
-      });
+    // Get existing settings first
+    const existingSettings = await db.globalSettings.findUnique({
+      where: { id: 1 },
+      include: {
+        logoImage: true,
+        faviconImage: true,
+        metaImage: true,
+      },
+    });
 
+    // Handle Cloudinary deletions outside the transaction
+    const cloudinaryDeletions: any[] = [];
+    
+    // Delete old images from Cloudinary if new ones are provided
+    if (updateData.logoImage && existingSettings?.logoImage) {
+      try {
+        const logoResult = await deleteFromCloudinaryByPublicId(
+          existingSettings.logoImage.publicId,
+          "image",
+        );
+        cloudinaryDeletions.push({ type: "logo", result: logoResult });
+        console.log(
+          `Successfully deleted logo image: ${existingSettings.logoImage.publicId}`,
+        );
+      } catch (cloudinaryError) {
+        throw new AppError(
+          httpStatus.INTERNAL_SERVER_ERROR,
+          `Failed to delete logo image from Cloudinary: ${cloudinaryError instanceof Error ? cloudinaryError.message : "Unknown error"}`,
+        );
+      }
+    }
+
+    if (updateData.faviconImage && existingSettings?.faviconImage) {
+      try {
+        const faviconResult = await deleteFromCloudinaryByPublicId(
+          existingSettings.faviconImage.publicId,
+          "image",
+        );
+        cloudinaryDeletions.push({
+          type: "favicon",
+          result: faviconResult,
+        });
+        console.log(
+          `Successfully deleted favicon image: ${existingSettings.faviconImage.publicId}`,
+        );
+      } catch (cloudinaryError) {
+        throw new AppError(
+          httpStatus.INTERNAL_SERVER_ERROR,
+          `Failed to delete favicon image from Cloudinary: ${cloudinaryError instanceof Error ? cloudinaryError.message : "Unknown error"}`,
+        );
+      }
+    }
+
+    if (updateData.metaImage && existingSettings?.metaImage) {
+      try {
+        const metaResult = await deleteFromCloudinaryByPublicId(
+          existingSettings.metaImage.publicId,
+          "image",
+        );
+        cloudinaryDeletions.push({ type: "meta", result: metaResult });
+        console.log(
+          `Successfully deleted meta image: ${existingSettings.metaImage.publicId}`,
+        );
+      } catch (cloudinaryError) {
+        throw new AppError(
+          httpStatus.INTERNAL_SERVER_ERROR,
+          `Failed to delete meta image from Cloudinary: ${cloudinaryError instanceof Error ? cloudinaryError.message : "Unknown error"}`,
+        );
+      }
+    }
+
+    // Use transaction with increased timeout to avoid timeout issues
+    const result = await db.$transaction(
+      async (tx) => {
       let newLogoImage = null;
       let newFaviconImage = null;
       let newMetaImage = null;
-      const cloudinaryDeletions: any[] = [];
 
-      // Handle logo image replacement
+      // Handle logo image replacement (only database operations)
       if (updateData.logoImage) {
         if (existingSettings?.logoImage) {
-          try {
-            const logoResult = await deleteFromCloudinaryByPublicId(
-              existingSettings.logoImage.publicId,
-              "image",
-            );
-            cloudinaryDeletions.push({ type: "logo", result: logoResult });
-            console.log(
-              `Successfully deleted logo image: ${existingSettings.logoImage.publicId}`,
-            );
-          } catch (cloudinaryError) {
-            throw new AppError(
-              httpStatus.INTERNAL_SERVER_ERROR,
-              `Failed to delete logo image from Cloudinary: ${cloudinaryError instanceof Error ? cloudinaryError.message : "Unknown error"}`,
-            );
-          }
           await tx.image.delete({
             where: { id: existingSettings.logoImage.id },
           });
@@ -75,27 +121,9 @@ updateSettingsRoute.put(
         });
       }
 
-      // Handle favicon image replacement
+      // Handle favicon image replacement (only database operations)
       if (updateData.faviconImage) {
         if (existingSettings?.faviconImage) {
-          try {
-            const faviconResult = await deleteFromCloudinaryByPublicId(
-              existingSettings.faviconImage.publicId,
-              "image",
-            );
-            cloudinaryDeletions.push({
-              type: "favicon",
-              result: faviconResult,
-            });
-            console.log(
-              `Successfully deleted favicon image: ${existingSettings.faviconImage.publicId}`,
-            );
-          } catch (cloudinaryError) {
-            throw new AppError(
-              httpStatus.INTERNAL_SERVER_ERROR,
-              `Failed to delete favicon image from Cloudinary: ${cloudinaryError instanceof Error ? cloudinaryError.message : "Unknown error"}`,
-            );
-          }
           await tx.image.delete({
             where: { id: existingSettings.faviconImage.id },
           });
@@ -115,24 +143,9 @@ updateSettingsRoute.put(
         });
       }
 
-      // Handle meta image replacement
+      // Handle meta image replacement (only database operations)
       if (updateData.metaImage) {
         if (existingSettings?.metaImage) {
-          try {
-            const metaResult = await deleteFromCloudinaryByPublicId(
-              existingSettings.metaImage.publicId,
-              "image",
-            );
-            cloudinaryDeletions.push({ type: "meta", result: metaResult });
-            console.log(
-              `Successfully deleted meta image: ${existingSettings.metaImage.publicId}`,
-            );
-          } catch (cloudinaryError) {
-            throw new AppError(
-              httpStatus.INTERNAL_SERVER_ERROR,
-              `Failed to delete meta image from Cloudinary: ${cloudinaryError instanceof Error ? cloudinaryError.message : "Unknown error"}`,
-            );
-          }
           await tx.image.delete({
             where: { id: existingSettings.metaImage.id },
           });
@@ -228,7 +241,9 @@ updateSettingsRoute.put(
           },
         },
       });
-    });
+      },
+      { timeout: 10000 } // Increase timeout to 10 seconds
+    );
 
     sendApiResponse(res, {
       status: httpStatus.OK,

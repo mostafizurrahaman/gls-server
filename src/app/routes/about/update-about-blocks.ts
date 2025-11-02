@@ -20,30 +20,34 @@ updateAboutBlocksRoute.put(
   catchAsync(async (req, res, next) => {
     const { vision, mission } = req.body;
 
-    const result = await db.$transaction(async (tx) => {
-      // Get existing blocks
-      const existingVision = await tx.aboutBlock.findUnique({
+    // Get existing blocks before transaction to avoid extra queries inside
+    const [existingVisionBlock, existingMissionBlock] = await Promise.all([
+      db.aboutBlock.findUnique({
         where: { type: "VISION" },
-        select: { imageId: true },
-      });
-
-      const existingMission = await tx.aboutBlock.findUnique({
+        include: { image: true },
+      }),
+      db.aboutBlock.findUnique({
         where: { type: "MISSION" },
-        select: { imageId: true },
-      });
+        include: { image: true },
+      }),
+    ]);
 
-      // Handle image saves
-      const visionImageId = await handleImageSave(
-        existingVision?.imageId,
+    // Handle image saves outside transaction to determine image IDs
+    const [visionImageId, missionImageId] = await Promise.all([
+      handleImageSave(
+        existingVisionBlock?.imageId,
         vision.image,
-        tx
-      );
-      const missionImageId = await handleImageSave(
-        existingMission?.imageId,
+        undefined // No transaction client - use regular db
+      ),
+      handleImageSave(
+        existingMissionBlock?.imageId,
         mission.image,
-        tx
-      );
+        undefined // No transaction client - use regular db
+      ),
+    ]);
 
+    // Now do the upserts in a transaction (fast database operations only)
+    const result = await db.$transaction(async (tx) => {
       const [updatedVision, updatedMission] = await Promise.all([
         tx.aboutBlock.upsert({
           where: { type: "VISION" },
@@ -108,11 +112,59 @@ updateAboutBlocksRoute.put(
       return { vision: updatedVision, mission: updatedMission };
     });
 
+    // Clean up old images from Cloudinary after transaction (non-blocking)
+    // Only delete if we had old images and new images were provided
+    const oldImagesToDelete: Array<{ publicId: string; type: string }> = [];
+
+    if (vision.image && existingVisionBlock?.image?.publicId) {
+      // Check if image actually changed
+      if (!vision.image.id || vision.image.id !== existingVisionBlock.imageId) {
+        oldImagesToDelete.push({
+          publicId: existingVisionBlock.image.publicId,
+          type: "vision",
+        });
+      }
+    }
+
+    if (mission.image && existingMissionBlock?.image?.publicId) {
+      // Check if image actually changed
+      if (
+        !mission.image.id ||
+        mission.image.id !== existingMissionBlock.imageId
+      ) {
+        oldImagesToDelete.push({
+          publicId: existingMissionBlock.image.publicId,
+          type: "mission",
+        });
+      }
+    }
+
+    // Delete old images from Cloudinary (fire and forget)
+    if (oldImagesToDelete.length > 0) {
+      const { deleteFromCloudinaryByPublicId } = await import(
+        "../../utils/delete-image-by-public-id"
+      );
+
+      oldImagesToDelete.forEach(({ publicId, type }) => {
+        deleteFromCloudinaryByPublicId(publicId, "image")
+          .then(() => {
+            console.log(
+              `Successfully deleted old ${type} block image: ${publicId}`
+            );
+          })
+          .catch((error) => {
+            console.error(
+              `Failed to delete old ${type} block image from Cloudinary: ${error instanceof Error ? error.message : "Unknown error"}`
+            );
+          });
+      });
+    }
+
     return sendApiResponse(res, {
       status: httpStatus.OK,
       success: true,
       data: result,
       message: "About blocks updated successfully",
     });
-  }),
+  })
 );

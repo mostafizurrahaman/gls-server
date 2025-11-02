@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { imageMetadataSchema } from "../shared/image-metadata";
 
 export const updateCompanyStorySchema = z.object({
   title: z
@@ -10,7 +11,7 @@ export const updateCompanyStorySchema = z.object({
     .string()
     .min(1, "Content is required")
     .transform((val) => val.trim()),
-  leftImageId: z.string().uuid("Invalid image ID").nullable().optional(),
+  leftImage: imageMetadataSchema.optional(),
   isActive: z.boolean().optional(),
 });
 

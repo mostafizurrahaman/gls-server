@@ -21,14 +21,14 @@ updateAboutPageRoute.put(
   catchAsync(async (req, res, next) => {
     const updateData = req.body;
 
+    // Get existing about page before transaction to check for old image
+    const existingAboutPage = await db.aboutPage.findUnique({
+      where: { id: 1 },
+      include: { bannerImage: true },
+    });
+
     // Handle atomic about page update with optional image replacement
     const result = await db.$transaction(async (tx) => {
-      // Get existing about page
-      const existingAboutPage = await tx.aboutPage.findUnique({
-        where: { id: 1 },
-        include: { bannerImage: true },
-      });
-
       if (!existingAboutPage) {
         // Create about page if it doesn't exist
         let newImageRecord = null;
@@ -74,27 +74,10 @@ updateAboutPageRoute.put(
 
       // Handle image replacement if new image is provided
       let newImageRecord = null;
-      let cloudinaryDeletionResult = null;
 
       if (updateData.bannerImage) {
-        // Delete old image from Cloudinary if it exists
+        // Delete old image record from database (if exists)
         if (existingAboutPage.bannerImage) {
-          try {
-            cloudinaryDeletionResult = await deleteFromCloudinaryByPublicId(
-              existingAboutPage.bannerImage.publicId,
-              "image",
-            );
-            console.log(
-              `Successfully deleted old about page banner: ${existingAboutPage.bannerImage.publicId}`,
-            );
-          } catch (cloudinaryError) {
-            throw new AppError(
-              httpStatus.INTERNAL_SERVER_ERROR,
-              `Failed to delete old banner image from Cloudinary: ${cloudinaryError instanceof Error ? cloudinaryError.message : "Unknown error"}`,
-            );
-          }
-
-          // Delete old image record from database
           await tx.image.delete({
             where: { id: existingAboutPage.bannerImage.id },
           });
@@ -141,11 +124,31 @@ updateAboutPageRoute.put(
       });
     });
 
+    // Delete old image from Cloudinary after transaction (non-blocking)
+    if (updateData.bannerImage && existingAboutPage?.bannerImage) {
+      // Fire and forget - don't block the response
+      deleteFromCloudinaryByPublicId(
+        existingAboutPage.bannerImage.publicId,
+        "image"
+      )
+        .then(() => {
+          console.log(
+            `Successfully deleted old about page banner: ${existingAboutPage.bannerImage?.publicId}`
+          );
+        })
+        .catch((error) => {
+          console.error(
+            `Failed to delete old banner image from Cloudinary: ${error instanceof Error ? error.message : "Unknown error"}`
+          );
+          // Log error but don't fail the request since DB update succeeded
+        });
+    }
+
     sendApiResponse(res, {
       status: httpStatus.OK,
       success: true,
       message: "About page updated atomically with banner image management",
       data: result,
     });
-  }),
+  })
 );

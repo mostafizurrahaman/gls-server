@@ -54,14 +54,31 @@ getSettingsRoute.get(
       },
     });
 
-    // If settings don't exist, return appropriate response without creating them
+    // If settings don't exist, return default settings structure
     if (!settings) {
       return sendApiResponse(res, {
-        status: httpStatus.NOT_FOUND,
-        success: false,
-        message:
-          "Global settings not found. Please use POST /settings to initialize settings.",
-        data: null,
+        status: httpStatus.OK,
+        success: true,
+        message: "Global settings retrieved (default structure)",
+        data: {
+          id: 1,
+          siteTitle: null,
+          siteDescription: null,
+          logoImage: null,
+          faviconImage: null,
+          metaImage: null,
+          contactEmail: null,
+          contactPhone: null,
+          contactWhatsApp: null,
+          officeAddress: null,
+          googleMapEmbedCode: null,
+          socialMediaLinks: null,
+          businessHours: null,
+          seoMetaTitle: null,
+          seoMetaDescription: null,
+          seoKeywords: null,
+          isActive: true,
+        },
       });
     }
 

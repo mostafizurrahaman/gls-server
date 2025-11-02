@@ -10,22 +10,22 @@ import { auth } from "../../middlewares/auth";
 export const aboutRouter = express.Router();
 
 // GET /about - Get complete about page data (public access)
-aboutRouter.get("/", getAboutPageRoute);
+aboutRouter.use("/", getAboutPageRoute);
 
 // PUT /about - Update about page (admin/superadmin only)
-aboutRouter.put("/", updateAboutPageRoute);
+aboutRouter.use("/", updateAboutPageRoute);
 
 // GET /about/story - Get company story (public access)
-aboutRouter.get("/story", getCompanyStoryRoute);
+aboutRouter.use("/story", getCompanyStoryRoute);
 
 // PUT /about/story - Update company story (admin/superadmin only)
-aboutRouter.put("/story", updateCompanyStoryRoute);
+aboutRouter.use("/story", updateCompanyStoryRoute);
 
 // GET /about/blocks - Get vision and mission blocks (public access)
-aboutRouter.get("/blocks", getAboutBlocksRoute);
+aboutRouter.use("/blocks", getAboutBlocksRoute);
 
 // PUT /about/blocks - Update vision and mission blocks (admin/superadmin only)
-aboutRouter.put("/blocks", updateAboutBlocksRoute);
+aboutRouter.use("/blocks", updateAboutBlocksRoute);
 
 // Export individual routes for potential individual use
 export {

@@ -11,6 +11,7 @@ import { testimonialsRouter } from "./testimonials";
 import { galleryRouter } from "./gallery";
 import { aboutRouter } from "./about";
 import { settingsRouter } from "./settings";
+import { dashboardRouter } from "./dashboard";
 import { uploadRoutes } from "./uploads/delete-image";
 
 export const allRoutes = express.Router();
@@ -59,6 +60,10 @@ const routes = [
   {
     path: "/settings",
     route: settingsRouter,
+  },
+  {
+    path: "/dashboard",
+    route: dashboardRouter,
   },
   {
     path: "/contact-us",
