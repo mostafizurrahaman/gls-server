@@ -57,10 +57,10 @@ export const updateSettingsSchema = z
         linkedin: z.string().url("Invalid LinkedIn URL"),
         instagram: z.string().url("Invalid Instagram URL"),
       }),
-    businessHours: z.record(z.string(), z.string()).refine(
-      (data) => Object.keys(data).length > 0,
-      { message: "Business hours are required" }
-    ),
+    businessHours: z.object({
+      openingText: z.string().optional(),
+      closeText: z.string().optional(),
+    }).optional(),
     seoMetaTitle: z.string().min(1, "SEO meta title is required").max(255),
     seoMetaDescription: z.string().min(1, "SEO meta description is required").max(500),
     seoKeywords: z.string().min(1, "SEO keywords are required").max(500),
