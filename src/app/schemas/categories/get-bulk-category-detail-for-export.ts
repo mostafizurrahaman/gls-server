@@ -1,5 +1,5 @@
 // src/app/schemas/categories/get-bulk-category-detail-for-export.ts
-import z from "zod";
+import { z } from "zod";
 
 export const getBulkCategoriesQuerySchema = z.object({
   ids: z

@@ -1,5 +1,5 @@
 // src/app/schemas/category-add-ons/create-category-add-on.ts
-import z from "zod";
+import { z } from "zod";
 
 export const createCategoryAddOnParamsSchema = z.object({
   id: z.string().uuid("Invalid category ID format"),

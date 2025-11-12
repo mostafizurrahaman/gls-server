@@ -9,7 +9,7 @@ export const createUserRoute = express.Router();
 
 createUserRoute.post(
   "/",
-  catchAsync(async (req, res, next) => {
+  catchAsync(async (req, res) => {
     const { name, email, password, profileUrl } = req.body;
 
     // check is user already exist with this email:

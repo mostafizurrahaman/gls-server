@@ -1,5 +1,5 @@
 // src/app/schemas/categories/update-category.ts
-import z from "zod";
+import { z } from "zod";
 import { imageMetadataSchema } from "../shared/image-metadata";
 
 export const updateCategoryParamsSchema = z.object({

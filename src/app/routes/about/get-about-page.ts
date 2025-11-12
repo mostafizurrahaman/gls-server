@@ -2,7 +2,6 @@ import express from "express";
 import httpStatus from "http-status";
 import { db } from "../../db";
 import { catchAsync, sendApiResponse } from "../../utils";
-import AppError from "../../classes/AppError";
 
 /**
  * GET /about - Get complete about page data (Public access)
@@ -12,7 +11,7 @@ export const getAboutPageRoute = express.Router();
 
 getAboutPageRoute.get(
   "/",
-  catchAsync(async (req, res, next) => {
+  catchAsync(async (req, res) => {
     // Get the about page configuration (should always be id: 1)
     let aboutPage = await db.aboutPage.findUnique({
       where: { id: 1 },

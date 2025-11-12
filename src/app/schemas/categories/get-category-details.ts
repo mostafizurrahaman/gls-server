@@ -1,5 +1,5 @@
 // src/app/schemas/categories/get-category-details.ts
-import z from "zod";
+import { z } from "zod";
 
 export const getCategoryDetailsParamsSchema = z.object({
   id: z.string().uuid("Invalid category ID format"),

@@ -17,7 +17,7 @@ export const getAllTestimonialsRoute = express.Router();
 getAllTestimonialsRoute.get(
   "/",
   validateZodSchema({ query: getAllTestimonialsQuerySchema }),
-  catchAsync(async (req, res, next) => {
+  catchAsync(async (req, res) => {
     // Use validated query data if available, otherwise fall back to raw query
     const queryData =
       (req as any).validatedQuery ||

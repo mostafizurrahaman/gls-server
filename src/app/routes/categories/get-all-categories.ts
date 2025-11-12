@@ -9,7 +9,7 @@ export const getAllCategoriesRoute = express.Router();
 
 getAllCategoriesRoute.get(
   "/",
-  catchAsync(async (req, res, next) => {
+  catchAsync(async (req, res) => {
     // Use validated query data if available, otherwise fall back to raw query
     const query =
       (req as any).validatedQuery ||
@@ -65,13 +65,14 @@ getAllCategoriesRoute.get(
 
     // Date filtering
     if (from_date || to_date) {
-      where.createdAt = {};
+      const createdAtFilter: any = {};
       if (from_date) {
-        where.createdAt.gte = new Date(from_date);
+        createdAtFilter.gte = new Date(from_date);
       }
       if (to_date) {
-        where.createdAt.lte = new Date(to_date);
+        createdAtFilter.lte = new Date(to_date);
       }
+      where.createdAt = createdAtFilter;
     }
 
     const totalCount = await db.category.count({ where });

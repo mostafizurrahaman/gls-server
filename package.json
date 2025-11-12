@@ -2,7 +2,7 @@
   "name": "backend",
   "private": true,
   "scripts": {
-    "build": "tsc",
+    "build": "npx tsc",
     "build:check": "tsc --noEmit",
     "start": "node dist/server.js",
     "dev": "ts-node-dev --respawn --transpile-only --ignore-watch node_modules --no-notify src/server.ts",
@@ -28,15 +28,17 @@
     "db:deploy": "npx prisma migrate deploy"
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
     "@types/bun": "latest",
     "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
     "@types/http-status": "^1.1.2",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^24.10.0",
     "@types/pg": "^8.15.5",
     "@types/ws": "^8.18.1",
     "tsx": "^4.20.6",
-    "@types/bcrypt": "^6.0.0",
-    "@types/express": "^5.0.3",
-    "@types/jsonwebtoken": "^9.0.10"
+    "typescript": "^5.9.3"
   },
   "dependencies": {
     "@prisma/client": "^6.17.1",

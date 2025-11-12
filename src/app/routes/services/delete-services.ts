@@ -10,8 +10,7 @@ import { deleteFromCloudinaryByPublicId } from "../../utils/delete-image-by-publ
  * Controller for deleting a service by ID
  * Performs atomic deletion with Cloudinary cleanup and cascade deletion of service add-ons
  */
-export const deleteServices = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
+export const deleteServices = catchAsync(async (req: Request, res: Response) => {
     const { id } = req.params;
 
     // Check if service exists with image relation

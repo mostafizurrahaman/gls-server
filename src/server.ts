@@ -1,10 +1,10 @@
-import { Server } from "http";
+
 import app from "./app";
 import { env } from "./app/configs/env";
 import { db } from "./app/db";
-import { seedSuperAdmin } from "./app/utils";
 
-let server: Server | undefined;
+
+let server: any | undefined;
 
 // call main server function to start the server, but only after DB connects
 const main = async () => {
@@ -14,8 +14,7 @@ const main = async () => {
     await db.$connect();
     console.log("✅ Database connected");
 
-    // call the seed super admin:
-    await seedSuperAdmin();
+    
 
     server = app.listen(env.PORT, () => {
       console.log("ENV", env);

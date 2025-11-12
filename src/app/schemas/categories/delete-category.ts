@@ -1,5 +1,5 @@
 // src/app/schemas/categories/delete-category.ts
-import z from "zod";
+import { z } from "zod";
 
 export const deleteCategoryParamsSchema = z.object({
   id: z.string().uuid("Invalid category ID format"),

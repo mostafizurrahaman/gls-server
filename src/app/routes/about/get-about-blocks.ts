@@ -2,7 +2,6 @@ import express from "express";
 import httpStatus from "http-status";
 import { db } from "../../db";
 import { catchAsync, sendApiResponse } from "../../utils";
-import AppError from "../../classes/AppError";
 
 /**
  * GET /about/blocks - Get vision and mission blocks (Public access)
@@ -12,7 +11,7 @@ export const getAboutBlocksRoute = express.Router();
 
 getAboutBlocksRoute.get(
   "/",
-  catchAsync(async (req, res, next) => {
+  catchAsync(async (req, res) => {
     // Get both vision and mission blocks
     const [visionBlock, missionBlock] = await Promise.all([
       db.aboutBlock.findUnique({

@@ -1,11 +1,14 @@
 // src/app/routes/sliders/delete-slider.ts
 import express from "express";
-import { catchAsync, sendApiResponse } from "../../utils";
+import {
+  catchAsync,
+  deleteFromCloudinaryByPublicId,
+  sendApiResponse,
+} from "../../utils";
 import { auth } from "../../middlewares/auth";
 import { db } from "../../db";
 import status from "http-status";
 import AppError from "../../classes/AppError";
-import { deleteFromCloudinaryByPublicId } from "../../utils/delete-image-by-public-id";
 
 const deleteSliderRoute = express.Router();
 
@@ -41,14 +44,16 @@ deleteSliderRoute.delete(
       try {
         cloudinaryDeletionResult = await deleteFromCloudinaryByPublicId(
           existingSlider.image.publicId,
-          "image",
+          "image"
         );
         console.log(
-          `Successfully deleted Cloudinary image: ${existingSlider.image.publicId}`,
+          `Successfully deleted Cloudinary image: ${existingSlider.image.publicId}`
         );
       } catch (cloudinaryError) {
         // Log the error but continue with DB deletion for cleanup
-        console.error(`Failed to delete Cloudinary image: ${cloudinaryError instanceof Error ? cloudinaryError.message : "Unknown error"}`);
+        console.error(
+          `Failed to delete Cloudinary image: ${cloudinaryError instanceof Error ? cloudinaryError.message : "Unknown error"}`
+        );
         // Don't throw error here - we still want to clean up the database
       }
     }
@@ -100,7 +105,7 @@ deleteSliderRoute.delete(
         "Slider deleted atomically with Cloudinary cleanup and order normalization",
       data: result,
     });
-  }),
+  })
 );
 
 export default deleteSliderRoute;

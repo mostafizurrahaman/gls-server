@@ -10,8 +10,7 @@ import { handleImageSave } from "../../utils/image-helpers";
  * Controller for updating a service by ID
  * Supports partial updates, handles not found (404) scenarios
  */
-export const updateServices = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
+export const updateServices = catchAsync(async (req: Request, res: Response) => {
     const { id } = req.params;
     const { name, tagline, description, image, price, isPremium, isActive } =
       req.body;

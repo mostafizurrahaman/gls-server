@@ -20,7 +20,7 @@ createGalleryRoute.post(
   "/",
   auth(["admin", "superadmin"]),
   validateZodSchema({ body: createGallerySchema }),
-  catchAsync(async (req, res, next) => {
+  catchAsync(async (req, res) => {
     const galleryData = req.body as CreateGalleryType;
 
     // Handle atomic gallery creation with image

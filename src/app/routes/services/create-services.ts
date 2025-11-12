@@ -10,8 +10,7 @@ import { handleImageSave } from "../../utils/image-helpers";
  * Controller for creating a new service
  * Validates parent category exists and is active, returns 201 on success
  */
-export const createServices = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
+export const createServices = catchAsync(async (req: Request, res: Response) => {
     const {
       parentCategoryId,
       name,

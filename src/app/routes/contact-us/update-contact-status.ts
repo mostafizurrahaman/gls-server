@@ -14,8 +14,7 @@ import { auth } from "../../middlewares/auth";
  * Supports status change with optional reason and admin notes
  * Only accessible by admin/superadmin users
  */
-export const updateContactStatus = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
+export const updateContactStatus = catchAsync(async (req: Request, res: Response) => {
     const { id } = req.params as UpdateContactStatusParamsType;
     const data = req.body as UpdateContactStatusType;
 

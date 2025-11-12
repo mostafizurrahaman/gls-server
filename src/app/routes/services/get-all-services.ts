@@ -7,8 +7,7 @@ import { catchAsync, sendApiResponse } from "../../utils";
  * Controller for retrieving paginated and filterable list of services
  * Supports filtering by categoryId, isActive, isPremium with pagination and sorting
  */
-export const getAllServices = catchAsync(
-  async (req: Request, res: Response, next: NextFunction) => {
+export const getAllServices = catchAsync(async (req: Request, res: Response) => {
     // Use validated query data if available, otherwise fall back to raw query
     const query =
       (req as any).validatedQuery ||

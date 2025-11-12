@@ -1,4 +1,4 @@
-import express from "express";
+
 import httpStatus from "http-status";
 import { catchAsync, sendApiResponse } from "../../utils";
 import { db } from "../../db";
@@ -129,7 +129,9 @@ export const getContactTrends = catchAsync(async (req, res) => {
   for (let i = 11; i >= 0; i--) {
     const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const monthKey = monthNames[date.getMonth()];
-    monthlyMap.set(monthKey, 0);
+    if (monthKey) {
+      monthlyMap.set(monthKey, 0);
+    }
   }
 
   // Count contacts by month
@@ -138,8 +140,8 @@ export const getContactTrends = catchAsync(async (req, res) => {
     const monthKey = monthNames[date.getMonth()];
     const key = monthKey;
     
-    if (monthlyMap.has(key)) {
-      monthlyMap.set(key, monthlyMap.get(key)! + contact._count.id);
+    if (key && monthlyMap.has(key)) {
+      monthlyMap.set(key, (monthlyMap.get(key) || 0) + contact._count.id);
     }
   });
 

@@ -122,7 +122,7 @@ function mergeCollections() {
   let successCount = 0;
   let errorCount = 0;
 
-  collectionFiles.forEach((filename, index) => {
+  collectionFiles.forEach((filename) => {
     try {
       const filePath = path.join(__dirname, filename);
 
