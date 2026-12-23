@@ -34,3 +34,10 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 .DS_Store
 
 /src/generated/prisma
+
+# env files (never commit)
+.env*
+!.env.example
+
+# turbo logs can contain secrets
+.turbo/
